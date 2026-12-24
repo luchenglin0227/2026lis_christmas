@@ -1,0 +1,3145 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎄 臺大圖資系 2026 聖誕小聚的秘密圖書館 </title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Fonts (Plus Jakarta Sans Bold for English, Noto Sans TC, Noto Serif TC, LXGW WenKai TC, Fredoka & Special Elite) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&family=Special+Elite&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            strawberry: '#54848C',
+            'strawberry-dark': '#1D4344',
+            peach: '#DB4F43',
+            cream: '#EBE8DB',
+            'cream-dark': '#C6B598',
+            cocoa: '#1D4344',
+            'cocoa-light': '#54848C',
+            pine: '#54848C',
+            'pine-light': '#B2CCC9',
+          },
+          fontFamily: {
+            rounded: ['"Plus Jakarta Sans"', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #EBE8DB;
+      color: #1D4344;
+      font-family: "Plus Jakarta Sans", "Noto Sans TC", system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Bold English styling everywhere */
+    .font-en-bold {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    /* Landing Door Page (inspired by 2026_library.html) */
+    .en {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+    }
+    #door-page {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: #EBE8DB;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 3vw;
+      padding: 24px 5vw;
+      text-align: center;
+      transition: opacity 0.5s, transform 0.8s;
+      overflow: auto;
+    }
+    #door-page h1 {
+      font: 700 clamp(28px, 4vw, 54px)/1.5 'LXGW WenKai TC', sans-serif;
+      text-wrap: balance;
+      color: #1D4344;
+    }
+    #door-page .en {
+      font-size: 15px;
+      letter-spacing: 0.12em;
+    }
+    #door .en {
+      white-space: nowrap;
+      display: block;
+      width: max-content;
+      margin: 8px auto 0;
+      position: relative;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #1D4344;
+    }
+    #door {
+      width: min(250px, 60vw);
+      cursor: pointer;
+      margin: auto;
+      background: transparent;
+      border: none;
+    }
+    #door .leaf {
+      transform-origin: 62px 0;
+      transition: transform 0.7s;
+    }
+    #door:hover .leaf,
+    #door:focus-visible .leaf {
+      transform: skewY(4deg) scaleX(0.86);
+    }
+    #door-page.open .leaf {
+      transform: skewY(9deg) scaleX(0.2);
+    }
+    #door-page.open {
+      opacity: 0;
+      transform: scale(1.15);
+      transition-delay: 0.55s;
+      pointer-events: none;
+    }
+    .squiggle {
+      display: block;
+      margin: 8px auto;
+      width: 150px;
+    }
+    @media (max-width: 700px) {
+      #door-page {
+        grid-template-columns: 1fr;
+        align-content: center;
+        gap: 14px;
+      }
+    }
+
+    /* Line-art playful card style */
+    .line-box {
+      background: #FFFFFF;
+      border: 2.5px solid #1D4344;
+      border-radius: 20px;
+      box-shadow: 4px 4px 0px #1D4344;
+    }
+    .line-btn {
+      border: 2.5px solid #1D4344;
+      border-radius: 9999px;
+      box-shadow: 2px 2px 0px #1D4344;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .line-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px #1D4344;
+    }
+    .line-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px #1D4344;
+    }
+
+    @keyframes pop-in {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: pop-in 0.3s ease-out forwards;
+    }
+
+    /* Confetti burst particles */
+    .confetti-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 1.25rem;
+      animation: confetti-fly 1s ease-out forwards;
+    }
+    @keyframes confetti-fly {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0.5) rotate(var(--rot)); opacity: 0; }
+    }
+
+    /* ==================== COLORFUL LINE-ART BOOKSHELF & BOO STAGE ==================== */
+    #shelf-stage {
+      position: relative;
+      padding-top: 76px;
+    }
+    .shelf-crown {
+      height: 18px;
+      margin: 0 -6px;
+      border-radius: 14px 14px 2px 2px;
+      background: #C6B598;
+      border: 2.5px solid #1D4344;
+      border-bottom: none;
+    }
+    #bookshelf-case {
+      position: relative;
+      min-height: 250px;
+      padding: 0 18px 20px;
+      border: 2.5px solid #1D4344;
+      border-radius: 0 0 16px 16px;
+      background: #FFFFFF;
+      box-shadow: 5px 5px 0px #1D4344;
+      overflow: hidden;
+    }
+    .shelf-plank {
+      height: 18px;
+      margin: 0 -18px;
+      background: #54848C;
+      border-top: 2.5px solid #1D4344;
+      border-bottom: 2.5px solid #1D4344;
+    }
+    .shelf-row {
+      height: 230px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: safe center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 0 10px;
+    }
+    .book-spine {
+      writing-mode: normal;
+      position: relative;
+      flex: none;
+      padding: 0;
+      border: 2.5px solid #1D4344;
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      cursor: pointer;
+      user-select: none;
+      transform-origin: bottom center;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+    }
+    .book-spine:hover,
+    .book-spine.random-selected {
+      transform: translateY(-14px);
+      z-index: 20;
+    }
+    .book-gold-band {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 6px;
+      border-block: 2px solid rgba(29, 67, 68, 0.25);
+      pointer-events: none;
+    }
+    .book-title-vert {
+      position: absolute;
+      inset: 18px 0 48px;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      margin: auto;
+      width: fit-content;
+      max-width: calc(100% - 4px);
+      max-height: calc(100% - 66px);
+      font: 700 11.5px/1.15 'Noto Serif TC', serif;
+      letter-spacing: 0.04em;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      overflow: hidden;
+      color: #FFFFFF;
+      text-shadow: 0 1px 0 rgba(29, 67, 68, 0.35);
+      pointer-events: none;
+    }
+    .book-call-label {
+      position: absolute;
+      bottom: 8px;
+      left: 3px;
+      right: 3px;
+      background: #FFFFFF;
+      color: #1D4344;
+      border: 1.5px solid #1D4344;
+      font: 800 8.5px/1.2 'Plus Jakarta Sans', 'Special Elite', monospace;
+      padding: 2.5px 2px;
+      border-radius: 3px;
+      text-align: center;
+      word-break: break-all;
+      pointer-events: none;
+    }
+
+    /* Boo sprite & crumbs */
+    #mouse-btn {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 90px;
+      z-index: 40;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      outline: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.28s ease-in-out;
+    }
+    #mouse-btn svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+      filter: drop-shadow(2px 3px 0px rgba(29, 67, 68, 0.22));
+    }
+    #mouse-btn.left svg { transform: scaleX(-1); }
+    #mouse-btn.chomp svg { animation: chomp 0.14s infinite alternate; }
+    @keyframes chomp { to { transform: translateY(-6px) rotate(10deg); } }
+    #mouse-btn.left.chomp svg { animation: chomp-left 0.14s infinite alternate; }
+    @keyframes chomp-left { to { transform: scaleX(-1) translateY(-6px) rotate(10deg); } }
+    /* Upward jump + excited jiggle when clicked once */
+    #mouse-btn.jump-shake svg {
+      animation: boo-jump-shake 0.52s cubic-bezier(0.28, 0.84, 0.42, 1);
+    }
+    @keyframes boo-jump-shake {
+      0%   { transform: translateY(0) rotate(0deg); }
+      18%  { transform: translateY(-16px) rotate(-6deg); }
+      34%  { transform: translateY(-20px) rotate(6deg); }
+      50%  { transform: translateY(-13px) rotate(-5deg); }
+      66%  { transform: translateY(-6px) rotate(4deg); }
+      82%  { transform: translateY(-2px) rotate(-2deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+    #mouse-btn.left.jump-shake svg {
+      animation: boo-jump-shake-left 0.52s cubic-bezier(0.28, 0.84, 0.42, 1);
+    }
+    @keyframes boo-jump-shake-left {
+      0%   { transform: scaleX(-1) translateY(0) rotate(0deg); }
+      18%  { transform: scaleX(-1) translateY(-16px) rotate(-6deg); }
+      34%  { transform: scaleX(-1) translateY(-20px) rotate(6deg); }
+      50%  { transform: scaleX(-1) translateY(-13px) rotate(-5deg); }
+      66%  { transform: scaleX(-1) translateY(-6px) rotate(4deg); }
+      82%  { transform: scaleX(-1) translateY(-2px) rotate(-2deg); }
+      100% { transform: scaleX(-1) translateY(0) rotate(0deg); }
+    }
+    /* Speech bubble for Boo's "Kitty!" greeting */
+    .boo-speech {
+      position: absolute;
+      right: calc(100% + 4px);
+      top: 14px;
+      padding: 5px 13px;
+      background: #FFFFFF;
+      color: #1D4344;
+      border: 2.5px solid #1D4344;
+      border-radius: 16px;
+      font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1.2;
+      white-space: nowrap;
+      box-shadow: 2px 2px 0px #1D4344;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(6px, 4px) scale(0.6);
+      transform-origin: right center;
+      transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 45;
+    }
+    .boo-speech.show {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+    /* Crisp line-art speech bubble tail pointing toward Boo */
+    .boo-speech::before,
+    .boo-speech::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      transform: translateY(-50%);
+    }
+    .boo-speech::before {
+      right: -12px;
+      border-width: 7px 0 7px 10px;
+      border-color: transparent transparent transparent #1D4344;
+    }
+    .boo-speech::after {
+      right: -8px;
+      border-width: 5px 0 5px 8px;
+      border-color: transparent transparent transparent #FFFFFF;
+    }
+    .book-spine.is-messed { z-index: 15; pointer-events: none; }
+    .crumb {
+      position: absolute;
+      width: 7px;
+      height: 6px;
+      z-index: 39;
+      pointer-events: none;
+      border-radius: 2px;
+      border: 1px solid #1D4344;
+      animation: crumb-fall 0.72s ease-in forwards;
+    }
+    @keyframes crumb-fall {
+      to { transform: translate(var(--x), 96px) rotate(320deg); opacity: 0; }
+    }
+
+    /* ==================== CHRISTMAS TREE & GREEN GIFT DROP OVERLAY ==================== */
+    #library-layout {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    @media (max-width: 700px) {
+      #library-layout {
+        flex-direction: column;
+        align-items: center;
+      }
+      #xmas-tree-btn {
+        width: 110px !important;
+      }
+    }
+    #xmas-tree-btn {
+      width: 145px;
+      flex-shrink: 0;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin-bottom: 4px;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: center center;
+    }
+    #xmas-tree-btn:hover {
+      transform: scale(1.07) rotate(-2deg);
+    }
+    #xmas-tree-btn.tree-zooming {
+      position: relative;
+      z-index: 60;
+      transform-origin: center center;
+      animation: tree-zoom-green 0.9s cubic-bezier(0.55, 0.055, 0.675, 0.19) forwards;
+    }
+    @keyframes tree-zoom-green {
+      0% { transform: scale(1); }
+      100% { transform: scale(26); }
+    }
+
+    #green-gift-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background-color: #365960;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 24px 0 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+    #green-gift-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Minimalist flat buttons & cards inside overlay */
+    #green-gift-overlay .crayon-btn {
+      border: 1.5px solid #4F1C1C;
+      border-radius: 9999px;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+    #green-gift-overlay .crayon-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+    #green-gift-overlay .crayon-btn:active {
+      transform: translateY(1px);
+    }
+    #green-gift-overlay .line-box {
+      background: #FFFBF5;
+      border: 1.5px solid #4F1C1C;
+      box-shadow: none;
+    }
+    #green-gift-overlay .line-btn {
+      border: 1.5px solid #4F1C1C;
+      box-shadow: none;
+    }
+
+    /* Snowfall animation inside green overlay */
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .overlay-flake {
+      position: absolute;
+      top: -20px;
+      color: rgba(255, 251, 242, 0.72);
+      user-select: none;
+      animation: overlay-snow-fall linear infinite;
+    }
+    @keyframes overlay-snow-fall {
+      0% { transform: translateY(-20px) translateX(0); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.65; }
+      100% { transform: translateY(105vh) translateX(18px); opacity: 0; }
+    }
+
+    /* Minimal flat snow horizon at bottom of overlay */
+    .snow-ground-stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      margin-top: auto;
+      padding-top: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+    }
+    .hanging-gifts-grid {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 0px 22px;
+      max-width: 820px;
+      width: 100%;
+      margin-bottom: -40px;
+      padding: 0 16px;
+    }
+    .snow-hill-svg {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 82px;
+      display: block;
+      pointer-events: none;
+    }
+    .drop-gift-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      width: 90px;
+      flex-shrink: 0;
+      transform-origin: bottom center;
+      animation: gift-drop-in 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.2s ease;
+    }
+    .drop-gift-btn:hover {
+      transform: translateY(-8px);
+    }
+    @media (max-width: 600px) {
+      .hanging-gifts-grid {
+        gap: 0px 8px;
+        margin-bottom: -36px;
+      }
+      .drop-gift-btn {
+        max-width: 17vw;
+      }
+    }
+    @keyframes gift-drop-in {
+      0% { transform: translateY(-55vh); opacity: 0; }
+      72% { transform: translateY(4px); opacity: 1; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ==================== LIGHT RETRO PRINTED CATALOG CARD ==================== */
+    .retro-card {
+      background-color: #fdfaf2;
+      background-image:
+        repeating-linear-gradient(to bottom, transparent 0 29px, rgba(120, 152, 178, 0.22) 29px 30px);
+      font-family: 'LXGW WenKai TC', 'Noto Serif TC', serif;
+      color: #2c241e;
+      border: 2.5px solid #1D4344;
+      border-radius: 14px;
+      box-shadow: 6px 6px 0px #1D4344;
+      position: relative;
+    }
+    .retro-card-redline {
+      border-bottom: 2px solid #c26464;
+    }
+    .retro-card-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #8b3a3a;
+      margin-bottom: 2px;
+      font-family: 'Noto Serif TC', serif;
+    }
+    .retro-card-answer {
+      font-size: 15.5px;
+      line-height: 1.7;
+      color: #2c241e;
+      padding-left: 8px;
+      border-left: 2px solid rgba(194, 100, 100, 0.3);
+    }
+    .retro-hole {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #4a3a3a;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55);
+      margin: 0 auto;
+    }
+
+    :root {
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring-soft: cubic-bezier(0.34, 1.35, 0.64, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Editorial staggered entrance on Door Page */
+    .door-col {
+      transition: transform 0.6s var(--ease-out-expo), opacity 0.6s var(--ease-out-expo);
+      will-change: transform;
+    }
+    #door-page .door-reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      animation: editorial-rise 0.85s var(--ease-out-expo) forwards;
+    }
+    #door-page .door-reveal-2 { animation-delay: 0.12s; }
+    #door-page .door-reveal-3 { animation-delay: 0.22s; }
+    @keyframes editorial-rise {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Smoother library entrance after opening door */
+    #view-app .lib-reveal {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    #view-app.is-entered .lib-reveal {
+      animation: editorial-rise 0.75s var(--ease-out-expo) forwards;
+    }
+    #view-app.is-entered .lib-delay-1 { animation-delay: 0.08s; }
+    #view-app.is-entered .lib-delay-2 { animation-delay: 0.18s; }
+
+    /* Minimal book hover preview strip (no extra clutter, pure typography) */
+    #book-hover-preview {
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.28s var(--ease-out-expo), transform 0.28s var(--ease-out-expo);
+      pointer-events: none;
+    }
+    #book-hover-preview.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #book-hover-preview .preview-id {
+      font-family: 'Plus Jakarta Sans', 'Special Elite', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #4D8589;
+      padding: 2px 8px;
+      border: 1.5px solid #1D4344;
+      border-radius: 9999px;
+      background: #FFFFFF;
+    }
+    #book-hover-preview .preview-title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1D4344;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: min(68vw, 420px);
+    }
+
+    /* Smooth accordion hover motion on book spines */
+    .shelf-row .book-spine {
+      transition: transform 0.36s var(--ease-out-expo), opacity 0.3s ease, filter 0.3s ease;
+      will-change: transform;
+    }
+    .shelf-row:has(.book-spine:hover) .book-spine:not(:hover) {
+      opacity: 0.84;
+    }
+    .book-spine.spine-enter {
+      animation: spine-rise 0.6s var(--ease-out-expo) both;
+    }
+    @keyframes spine-rise {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .book-spine.neighbor-left {
+      transform: translateX(-5px);
+    }
+    .book-spine.neighbor-right {
+      transform: translateX(5px);
+    }
+    .book-spine:hover,
+    .book-spine.random-selected {
+      transform: translateY(-18px) scale(1.02);
+      z-index: 20;
+    }
+
+    /* Smooth modal transitions */
+    #metadata-modal, #import-modal, #delete-modal {
+      transition: opacity 0.28s var(--ease-out-expo);
+    }
+    .modal-panel-enter {
+      animation: modal-float-in 0.38s var(--ease-out-expo) forwards;
+    }
+    @keyframes modal-float-in {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Smooth pairing result stagger */
+    .match-row-enter {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: editorial-rise 0.55s var(--ease-out-expo) forwards;
+    }
+
+    /* Refined subtle magnetic feel on Christmas tree & gift boxes */
+    #xmas-tree-btn {
+      will-change: transform;
+      transition: transform 0.4s var(--ease-out-expo);
+    }
+    #xmas-tree-btn:hover {
+      transform: translateY(-4px) scale(1.05);
+    }
+    .drop-gift-btn {
+      will-change: transform;
+      transition: transform 0.32s var(--ease-out-expo);
+    }
+    .drop-gift-btn:hover {
+      transform: translateY(-12px) rotate(-2deg);
+    }
+    .drop-gift-btn:nth-child(even):hover {
+      transform: translateY(-12px) rotate(2deg);
+    }
+
+    /* Cleaner subtle line-box shadow transition */
+    .line-box {
+      transition: transform 0.28s var(--ease-out-expo), box-shadow 0.28s var(--ease-out-expo);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== LANDING VIEW: MINIMAL TITLE + CENTER DOOR ==================== -->
+  <div id="door-page">
+    <div class="door-col door-reveal" data-parallax="-12">
+      <p class="en" style="color:#54848C">NTU LIS · CHRISTMAS 2026</p>
+      <h1>臺大圖資系<br>2026 聖誕小聚</h1>
+      <svg class="squiggle" viewBox="0 0 150 14" fill="none" stroke="#7F846D" stroke-width="4" stroke-linecap="round">
+        <path d="M4 9q12-10 24 0t24 0t24 0t24 0t24 0t22-2"/>
+      </svg>
+    </div>
+
+    <button id="door" class="door-reveal door-reveal-2" data-parallax="10" onclick="enterLibrary()" aria-label="推門進入書庫">
+      <svg viewBox="0 0 250 360" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M48 326V116Q50 34 126 34T202 118V326" stroke="#1D4344"/>
+        <g class="leaf">
+          <path d="M62 324V120Q64 50 125 49T188 119V324Z" fill="#B2CCC9" stroke="#1D4344"/>
+          <circle cx="125" cy="120" r="30" fill="#F5F4F0" stroke="#CCA754"/>
+          <path d="M125 91v59M96 120h58" stroke="#CCA754"/>
+          <path d="M82 176h86v54H82zM82 248h86v54H82z" stroke="#1D4344"/>
+          <circle cx="170" cy="240" r="7" fill="#CCA754" stroke="#1D4344" stroke-width="3"/>
+        </g>
+        <path d="M20 328q105-8 212 2" stroke="#1D4344"/>
+        <path d="M98 36q27-32 55 0q-27 14-55 0M126 12v-4" stroke="#4D8589"/>
+        <circle cx="126" cy="35" r="6" fill="#CCA754"/>
+        <path d="M22 80l8 14 15 3-12 10 2 16-13-8M222 58v24M210 70h24M228 190v16M220 198h16" stroke="#CCA754"/>
+      </svg>
+      <span class="en">OPEN THE DOOR · 進入書庫</span>
+    </button>
+
+    <div class="door-col door-reveal door-reveal-3" data-parallax="-10">
+      <p class="en" style="color:#DB4F43">THE SECRET LIBRARY</p>
+      <h1>平安夜的<br>秘密圖書館</h1>
+      <svg class="squiggle" viewBox="0 0 150 14" fill="none" stroke="#99B1CB" stroke-width="4" stroke-linecap="round">
+        <path d="M4 9q12-10 24 0t24 0t24 0t24 0t24 0t22-2"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ==================== APP VIEW: LIBRARY ==================== -->
+  <div id="view-app" class="hidden flex-1 flex flex-col">
+    <header class="lib-reveal max-w-5xl w-full mx-auto px-4 pt-5 flex justify-between items-center gap-3">
+      <div>
+        <p class="en text-xs tracking-widest" style="color:#7F846D">THE SECRET LIBRARY</p>
+        <p class="text-xl font-bold text-cocoa">平安夜的秘密圖書館 <span id="gift-count-badge" class="ml-1 px-2 py-0.5 rounded-full bg-strawberry text-white text-xs font-black">0</span></p>
+      </div>
+      <!-- Small Door Icon to go back to Landing -->
+      <button onclick="backToLanding()" class="line-btn p-2 bg-white text-cocoa flex items-center gap-1.5" title="回到大門" aria-label="回到大門">
+        <svg viewBox="0 0 40 44" width="26" height="28" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 40V16Q8 6 20 6T32 16V40" stroke="#1D4344"/>
+          <path d="M11 40V17Q11 9 20 9T29 17V40Z" fill="#B2CCC9" stroke="#1D4344"/>
+          <circle cx="20" cy="18" r="4" fill="#F5F4F0" stroke="#CCA754"/>
+          <circle cx="25.5" cy="28" r="2" fill="#CCA754" stroke="#1D4344" stroke-width="1.5"/>
+          <path d="M4 40h32" stroke="#1D4344"/>
+        </svg>
+      </button>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-4 pb-16">
+      <!-- ==================== BOOKSHELF WITH CHRISTMAS TREE ==================== -->
+      <section id="tab-display" class="animate-pop">
+        <div id="library-layout" class="lib-reveal lib-delay-1 mb-2">
+          <!-- Left Hand-drawn Christmas Tree Button -->
+          <button id="xmas-tree-btn" onclick="openChristmasDraw()" aria-label="聖誕樹" title="隨機抽籤">
+            <svg viewBox="0 0 160 215" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <!-- Hand-drawn star on top -->
+              <path d="M80 12 L85 26 L101 25 L88 35 L93 50 L80 41 L67 51 L72 35 L59 26 L75 26 Z" fill="#CCA754" stroke="#1D4344" stroke-width="2.5"/>
+              <!-- Organic hand-drawn layered evergreen body -->
+              <path d="M80 46
+                C70 60 52 76 48 82
+                C44 88 55 90 50 96
+                C42 106 32 120 30 126
+                C28 134 44 134 40 142
+                C32 154 22 170 22 178
+                C22 188 46 186 80 187
+                C114 188 138 188 138 178
+                C138 170 128 154 120 142
+                C116 134 132 134 130 126
+                C128 120 118 106 110 96
+                C105 90 116 88 112 82
+                C108 76 90 60 80 46 Z"
+                fill="#1D4344" stroke="#1D4344" stroke-width="3"/>
+              <!-- Hand-drawn trunk -->
+              <path d="M74 186 C74 196 73 202 72 206 C78 208 84 207 88 205 C87 200 86 194 86 186 Z" fill="#7F846D" stroke="#1D4344" stroke-width="2.5"/>
+              <!-- Hand-drawn golden dots / lights -->
+              <circle cx="78" cy="74" r="4.5" fill="#CCA754"/>
+              <circle cx="66" cy="98" r="5" fill="#CCA754"/>
+              <circle cx="94" cy="96" r="4.2" fill="#CCA754"/>
+              <circle cx="56" cy="126" r="4.8" fill="#CCA754"/>
+              <circle cx="82" cy="122" r="5.2" fill="#CCA754"/>
+              <circle cx="106" cy="130" r="4.5" fill="#CCA754"/>
+              <circle cx="48" cy="158" r="5" fill="#CCA754"/>
+              <circle cx="74" cy="154" r="4.2" fill="#CCA754"/>
+              <circle cx="100" cy="160" r="5.2" fill="#CCA754"/>
+              <circle cx="120" cy="168" r="4" fill="#CCA754"/>
+              <circle cx="64" cy="174" r="4.2" fill="#CCA754"/>
+              <circle cx="88" cy="176" r="4" fill="#CCA754"/>
+            </svg>
+          </button>
+
+          <!-- Bookshelf Stage -->
+          <div id="shelf-stage" class="flex-1 w-full min-w-0">
+            <div class="shelf-crown"></div>
+            <div id="bookshelf-case">
+              <div id="bookshelf-shelves"></div>
+              <div id="empty-shelf-overlay" class="hidden absolute inset-0 flex items-center justify-center z-30">
+                <button onclick="openImportModal()"
+                  class="line-btn px-6 sm:px-8 py-3.5 bg-white/90 text-cocoa text-base sm:text-lg font-black tracking-wide">
+                  (書櫃亂掉了😭拯救館藏!)
+                </button>
+              </div>
+            </div>
+
+            <!-- Cute Boo vector SVG (transparent background) -->
+            <button id="mouse-btn" onclick="handleBooClick(event)" aria-label="點一下阿布喊 Kitty，雙擊弄倒書櫃" title="點一下喊 Kitty！雙擊把書弄倒">
+              <span id="boo-speech" class="boo-speech" aria-live="polite">Kitty!</span>
+              <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M108 62 Q106 38 96 26" stroke="#4D4A52" stroke-width="6" fill="none" stroke-linecap="round"/>
+                <path d="M122 68 Q134 46 144 38" stroke="#4D4A52" stroke-width="6" fill="none" stroke-linecap="round"/>
+                <circle cx="94" cy="24" r="17" fill="#D9DDD6" stroke="#4D4A52" stroke-width="3.5"/>
+                <circle cx="91" cy="22" r="7" fill="#2A282D"/>
+                <circle cx="88" cy="19" r="2.2" fill="#FFFFFF"/>
+                <circle cx="147" cy="36" r="16" fill="#D9DDD6" stroke="#4D4A52" stroke-width="3.5"/>
+                <circle cx="151" cy="36" r="6.5" fill="#2A282D"/>
+                <circle cx="149" cy="33" r="2" fill="#FFFFFF"/>
+                <path d="M68 128 Q36 116 12 114 Q16 128 38 140 Q58 148 70 150 Z" fill="#C9C5B9" stroke="#7A756A" stroke-width="2.5" stroke-linejoin="round"/>
+                <circle cx="30" cy="122" r="3" fill="#E3DFD3" stroke="#9A9589" stroke-width="1"/>
+                <circle cx="46" cy="130" r="3.5" fill="#E3DFD3" stroke="#9A9589" stroke-width="1"/>
+                <path d="M132 132 Q164 148 188 154 Q182 168 158 164 Q140 160 128 152 Z" fill="#C9C5B9" stroke="#7A756A" stroke-width="2.5" stroke-linejoin="round"/>
+                <circle cx="156" cy="152" r="3.5" fill="#E3DFD3" stroke="#9A9589" stroke-width="1"/>
+                <circle cx="172" cy="158" r="2.8" fill="#E3DFD3" stroke="#9A9589" stroke-width="1"/>
+                <path d="M84 196 Q68 198 58 210 Q74 214 96 208 Z" fill="#C9C5B9" stroke="#7A756A" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M116 194 Q134 188 144 196 Q134 206 112 204 Z" fill="#C9C5B9" stroke="#7A756A" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M68 106 C62 134 62 178 76 196 C90 206 118 206 130 192 C140 176 142 138 138 108 Z" fill="#9A7FA6" stroke="#5E4A6B" stroke-width="3"/>
+                <path d="M66 130 Q102 142 138 130" stroke="#755C82" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M65 152 Q102 164 137 152" stroke="#755C82" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M68 174 Q102 186 134 174" stroke="#755C82" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M74 190 Q102 198 128 188" stroke="#755C82" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <ellipse cx="104" cy="108" rx="34" ry="26" fill="#473A4F" stroke="#5E4A6B" stroke-width="3"/>
+                <ellipse cx="104" cy="112" rx="22" ry="18" fill="#F2C8A8"/>
+                <path d="M84 106 Q92 94 104 94 Q116 94 124 106 Q116 102 104 103 Q92 102 84 106 Z" fill="#2A201E"/>
+                <path d="M90 106 Q95 103 99 105" stroke="#3D2B24" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <path d="M109 105 Q114 103 118 106" stroke="#3D2B24" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <circle cx="95" cy="113" r="5" fill="#FFFFFF"/>
+                <circle cx="96" cy="113.5" r="3.4" fill="#3B251B"/>
+                <circle cx="95" cy="112" r="1.2" fill="#FFFFFF"/>
+                <circle cx="113" cy="113" r="5" fill="#FFFFFF"/>
+                <circle cx="112" cy="113.5" r="3.4" fill="#3B251B"/>
+                <circle cx="111" cy="112" r="1.2" fill="#FFFFFF"/>
+                <ellipse cx="89" cy="119" rx="3.5" ry="2" fill="#E89A8C" opacity="0.55"/>
+                <ellipse cx="119" cy="119" rx="3.5" ry="2" fill="#E89A8C" opacity="0.55"/>
+                <path d="M102 117 Q104 119 106 117" stroke="#C99474" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                <path d="M97 123 Q104 128 111 123 Z" fill="#C96464" stroke="#6E3B3B" stroke-width="1.2" stroke-linejoin="round"/>
+                <path d="M99 123.5 L109 123.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M70 104 Q104 72 138 104 Q134 114 128 118 Q104 88 76 112 Z" fill="#8C7199" stroke="#5E4A6B" stroke-width="2.5"/>
+                <polygon points="84,99 88,108 92,96" fill="#FFFFFF" stroke="#D9D5CC" stroke-width="0.8"/>
+                <polygon points="100,92 104,102 109,93" fill="#FFFFFF" stroke="#D9D5CC" stroke-width="0.8"/>
+                <polygon points="118,98 122,107 126,101" fill="#FFFFFF" stroke="#D9D5CC" stroke-width="0.8"/>
+                <polygon points="84,120 87,114 90,121" fill="#FFFFFF"/>
+                <polygon points="118,121 121,115 124,120" fill="#FFFFFF"/>
+                <g fill="#B5AB9E" stroke="#6E665D" stroke-width="2" stroke-linejoin="round">
+                  <path d="M104 74 Q84 56 68 78 Q82 76 98 84 Z"/>
+                  <path d="M104 74 Q124 56 144 76 Q128 76 110 84 Z"/>
+                  <path d="M90 76 Q66 72 64 96 Q78 88 94 86 Z"/>
+                  <path d="M118 76 Q142 74 148 98 Q132 88 116 86 Z"/>
+                  <path d="M104 72 Q96 52 104 48 Q112 52 108 74 Z"/>
+                  <path d="M88 72 Q76 58 78 68 Q84 74 96 78 Z"/>
+                  <path d="M120 72 Q132 58 134 68 Q126 74 114 78 Z"/>
+                </g>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <!-- Minimal typographic hover preview -->
+        <div id="book-hover-preview" class="lib-reveal lib-delay-2" aria-live="polite">
+          <span class="preview-id" id="preview-id"></span>
+          <span class="preview-title" id="preview-title"></span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== FULLSCREEN GREEN CHRISTMAS GIFT DRAW OVERLAY ==================== -->
+  <div id="green-gift-overlay" aria-hidden="true">
+    <!-- Continuous snowfall layer -->
+    <div id="overlay-snow-layer" class="snow-layer" aria-hidden="true"></div>
+
+    <div class="relative z-10 w-full max-w-4xl px-4 flex items-center justify-between gap-3 mb-6">
+      <div>
+        <p class="font-en-bold text-[11px] tracking-[0.2em] text-[#E0AFAF]/85">RANDOM DRAW</p>
+        <h2 class="text-xl sm:text-2xl font-bold text-[#FFF9F2] tracking-wide">隨機抽籤</h2>
+      </div>
+      <button onclick="closeChristmasDraw()" class="crayon-btn px-4 py-2 bg-[#FFF9F2] text-[#4F1C1C] font-bold text-xs sm:text-sm shrink-0">
+        ← 回到書櫃
+      </button>
+    </div>
+
+    <!-- Random Draw / Pairing Results Container -->
+    <div id="draw-results-wrapper" class="hidden relative z-10 w-full max-w-3xl px-4 animate-pop mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <label class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFF9F2] border border-[#4F1C1C] cursor-pointer select-none">
+          <input type="checkbox" id="toggle-donor-names" checked onchange="renderMatchResults()" class="rounded text-[#DB5C56] accent-[#DB4F43] focus:ring-[#DB4F43]">
+          <span class="text-xs sm:text-sm font-bold text-[#4F1C1C]">顯示抽籤人姓名</span>
+        </label>
+        <button id="match-start-btn" onclick="runGiftMatching()" class="crayon-btn px-4 py-1.5 bg-[#DB4F43] text-[#FFF9F2] font-bold text-xs sm:text-sm">
+          重新抽籤
+        </button>
+      </div>
+      <div id="match-warning" class="hidden mb-3 p-3.5 rounded-2xl bg-[#FFF4E6] border border-[#CCA754] text-[#4F1C1C] text-xs sm:text-sm font-bold text-center">
+        目前只有 <span id="match-warning-count">0</span> 份館藏，至少需要 2 份禮物才能進行配對喔 🥺
+      </div>
+      <div id="match-results-container" class="space-y-3"></div>
+    </div>
+
+    <!-- Gifts falling onto a single minimal flat snow surface -->
+    <div class="snow-ground-stage">
+      <div id="falling-gifts-container" class="hanging-gifts-grid"></div>
+      <svg class="snow-hill-svg" viewBox="0 0 960 82" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-10 28 Q480 25 970 28 L970 86 L-10 86 Z" fill="#EBE8DB"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] hidden line-btn bg-[#1D4344] text-white px-5 py-2.5 text-sm font-bold whitespace-nowrap"></div>
+
+  <!-- Retro Library Catalog Card Modal (for Bookshelf & Gift Draw) -->
+  <div id="metadata-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-[#1D4344]/55 backdrop-blur-sm p-4" onclick="if(event.target === this) closeMetadataModal()">
+    <div class="retro-card p-6 sm:p-8 max-w-md w-full modal-panel-enter max-h-[90vh] overflow-y-auto">
+      <!-- Top Catalog Header & Red Line -->
+      <div class="retro-card-redline flex items-start justify-between gap-2 pb-2.5 mb-4">
+        <div>
+          <div class="text-[10px] tracking-[0.2em] text-[#8B3A3A] font-bold uppercase font-serif">NTU LIS · PRINTED CATALOG CARD</div>
+          <div id="meta-modal-id" class="text-base sm:text-lg font-bold text-[#8B3A3A] tracking-wider" style="font-family: 'Special Elite', monospace;">XMAS-01</div>
+        </div>
+        <button onclick="closeMetadataModal()" class="text-[#7A685C] hover:text-[#8B3A3A] text-lg font-bold px-1.5 leading-none">✕</button>
+      </div>
+
+      <!-- Book Title -->
+      <div class="mb-4">
+        <div class="retro-card-label">題名 / Title</div>
+        <h3 id="meta-modal-title" class="text-2xl font-bold text-[#2C241E] leading-snug pl-2 border-l-2 border-[#C26464]/50"></h3>
+      </div>
+
+      <!-- Subject Headings (Boxed Tags) -->
+      <div class="mb-4">
+        <div class="retro-card-label mb-1.5">主題標題 / Subject</div>
+        <div id="meta-modal-tags" class="flex flex-wrap gap-2 pl-2"></div>
+      </div>
+
+      <!-- Format & Audience (Clearly Separated Question & Answer) -->
+      <div class="space-y-3.5 mb-4">
+        <div>
+          <div class="retro-card-label">稽核項 (物理形態) / Format</div>
+          <div id="meta-modal-formats" class="retro-card-answer"></div>
+        </div>
+        <div>
+          <div class="retro-card-label">適用對象 / Audience</div>
+          <div id="meta-modal-audiences" class="retro-card-answer"></div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="mb-4">
+        <div class="retro-card-label">內容提要 / Description</div>
+        <p id="meta-modal-desc" class="retro-card-answer"></p>
+      </div>
+
+      <!-- Warning (Optional) -->
+      <div id="meta-modal-warning-box" class="hidden mb-4 text-sm text-[#8B3A3A] bg-[#FBF2EE] border border-[#C26464]/45 rounded px-3 py-2">
+        <span id="meta-modal-warning"></span>
+      </div>
+
+      <!-- Creator Reveal inside Retro Card -->
+      <div id="meta-modal-creator-area" class="pt-3 border-t border-dashed border-[#C7B8A2] mb-4"></div>
+
+      <!-- Bottom Action Buttons + Classic Card Punch Hole -->
+      <div class="flex gap-2 mb-4">
+        <button onclick="askDeleteFromModal()"
+          class="px-3.5 py-2 rounded bg-[#EFE7D6] hover:bg-[#E4D8C2] text-[#6B5A4E] font-bold text-xs transition-all">
+          🗑️ 註銷
+        </button>
+        <button onclick="closeMetadataModal()"
+          class="flex-1 py-2 rounded bg-[#6E4735] hover:bg-[#5C3D2E] text-[#FAF3E0] font-bold text-sm transition-all tracking-wider">
+          放回書櫃 ✨
+        </button>
+      </div>
+      <div class="retro-hole" title="經典圖書館目錄櫃穿孔"></div>
+    </div>
+  </div>
+
+  <!-- Google Sheet CSV Import Modal -->
+  <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1D4344]/45 backdrop-blur-sm p-4" onclick="if(event.target === this) closeImportModal()">
+    <div class="line-box p-5 sm:p-6 max-w-md w-full animate-pop">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <h3 class="text-lg font-black text-cocoa">📥 同步 Google 表單紀錄</h3>
+        <button onclick="closeImportModal()" class="text-cocoa-light hover:text-cocoa text-lg font-bold px-2 leading-none">✕</button>
+      </div>
+      <div class="text-xs text-cocoa-light bg-[#F5F4F0] border-2 border-[#1D4344]/15 rounded-2xl p-3.5 mb-4 space-y-1 leading-relaxed">
+        <p class="font-bold text-cocoa">📌 網址已預設完成：</p>
+        <p>按下方「確認，重新裝滿書櫃」，就能從 Google 試算表抓回最新填答的禮物 Metadata 囉！</p>
+        <p class="text-[#8B3A3A]">若本機開啟被瀏覽器擋住連線（CORS），可直接改選下方「上傳 CSV 檔案」。</p>
+      </div>
+      <input type="url" id="sheet-csv-url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv"
+        class="w-full px-4 py-3 rounded-2xl bg-[#F5F4F0] border-2 border-[#1D4344] focus:outline-none text-xs sm:text-sm text-cocoa mb-3">
+      <button onclick="importFromGoogleSheet()" id="import-submit-btn"
+        class="line-btn w-full py-3 bg-pine text-white font-bold text-sm mb-2">
+        確認，重新裝滿書櫃
+      </button>
+      <label class="line-btn w-full py-2.5 bg-white text-cocoa font-bold text-xs flex items-center justify-center cursor-pointer mb-2">
+        📄 手動上傳下載的 .csv 檔案
+        <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden" onchange="importFromCSVFile(event)">
+      </label>
+      <button onclick="restoreSampleBooks()"
+        class="line-btn w-full py-2.5 bg-[#F5F4F0] text-cocoa font-bold text-xs">
+        📚 先放回 12 本範例書籍（離線備案）
+      </button>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirmation Modal -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1D4344]/45 backdrop-blur-sm p-4" onclick="if(event.target === this) closeDeleteModal()">
+    <div class="line-box p-6 max-w-sm w-full animate-pop text-center">
+      <div class="text-4xl mb-2">🗑️</div>
+      <h3 class="text-lg font-black text-cocoa mb-1">確定要註銷這筆館藏嗎？</h3>
+      <p class="text-xs text-cocoa-light mb-5">刪除後可以在重新整理書櫃時同步回來。</p>
+      <div class="flex gap-2">
+        <button onclick="closeDeleteModal()" class="line-btn flex-1 py-2.5 bg-[#F5F4F0] text-cocoa font-bold text-sm">取消</button>
+        <button onclick="confirmDelete()" class="line-btn flex-1 py-2.5 bg-peach text-[#1D4344] font-bold text-sm">確定註銷</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'ntulis_xmas_2026_metadata_gifts';
+    const MATCHES_KEY = 'ntulis_xmas_2026_metadata_matches';
+    const SHEET_URL_KEY = 'ntulis_xmas_2026_sheet_csv_url';
+    const DEFAULT_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSwfuGL-di0jJWeMafCZXuR305fkvucxsyOCXOmQa0Uink1TV2oFgTfi6b0yRmE9KdpVsj_qMZwvBr3/pub?output=csv';
+
+    const SAMPLE_GIFTS = [
+      {
+        id: 'sample-1',
+        isSample: true,
+        identifier: 'XMAS-01',
+        title: '《期末考不崩潰的秘密》',
+        formats: ['軟綿綿的 (´,,•ω•,,)', '不規則形狀 ☆'],
+        subject: '#療癒 #冬天必備 #熬夜救星',
+        audiences: ['期末快崩潰的大學生 (╥﹏╥)', '冬天需要保暖的朋朋 (つ´ω`)つ'],
+        description: '當你在總圖寫報告寫到懷疑人生時，抱著它可以瞬間回血，還能順便當午睡枕！',
+        warning: '使用時小心直接睡到錯過交報告時間 (つд⊂)',
+        creator: '範例館員｜小鹿斑比',
+        revealed: false
+      },
+      {
+        id: 'sample-2',
+        isSample: true,
+        identifier: 'XMAS-02',
+        title: '《冬日裡的溫柔重擊》',
+        formats: ['方方正正的 □', '搖起來有聲音 ( •̀ .̫ •́ )✧'],
+        subject: '#甜蜜 #熱量警告 #辦公室必備',
+        audiences: ['咖啡因／糖分依賴者 (*´∀`)~♥', '全人類 ✧*｡٩(ˊᗜˋ*)و✧*｡'],
+        description: '小小一盒卻擁有讓人嘴角失守的魔力，非常適合邊做薑餅屋邊偷偷解決它！',
+        warning: '熱量警告！開封後很容易被室友瞬間掃空',
+        creator: '範例館員｜聖誕小精靈',
+        revealed: false
+      },
+      {
+        id: 'sample-3',
+        isSample: true,
+        identifier: 'XMAS-03',
+        title: '《總圖生存必備手冊（偽）》',
+        formats: ['硬邦邦的 ( • ̀ω•́ )', '方方正正的 □'],
+        subject: '#實用 #圖資魂 #文具控',
+        audiences: ['期末快崩潰的大學生 (╥﹏╥)', '全人類 ✧*｡٩(ˊᗜˋ*)و✧*｡'],
+        description: '雖然長得像一本正經的教科書，但打開來其實會讓你的書桌瞬間可愛 300%！',
+        warning: '裡面沒有期末考考古題喔 (｡•̀ᴗ-)✧',
+        creator: '範例館員｜編目小天使',
+        revealed: false
+      },
+      {
+        id: 'sample-4',
+        isSample: true,
+        identifier: 'XMAS-04',
+        title: '《液態快樂容器指南》',
+        formats: ['硬邦邦的 ( • ̀ω•́ )', '搖起來有聲音 ( •̀ .̫ •́ )✧'],
+        subject: '#保暖 #早八救星 #質感',
+        audiences: ['冬天需要保暖的朋朋 (つ´ω`)つ', '咖啡因／糖分依賴者 (*´∀`)~♥'],
+        description: '把熱可可、奶茶或美式裝進去，就能帶著走一整天，讓你的早八課不再那麼冷！',
+        warning: '易碎或請小心燙口～',
+        creator: '範例館員｜北極熊',
+        revealed: false
+      },
+      {
+        id: 'sample-5',
+        isSample: true,
+        identifier: 'XMAS-05',
+        title: '《深夜香氣療癒計畫》',
+        formats: ['方方正正的 □', '不規則形狀 ☆'],
+        subject: '#香香的 #放鬆 #睡眠品質',
+        audiences: ['期末快崩潰的大學生 (╥﹏╥)', '全人類 ✧*｡٩(ˊᗜˋ*)و✧*｡'],
+        description: '讀完 50 頁文獻後聞一下，感覺整個人都被森林或棉被擁抱了！',
+        warning: '香氣太舒服可能會不小心多滑半小時手機',
+        creator: '範例館員｜雪人歐拉夫',
+        revealed: false
+      },
+      {
+        id: 'sample-6',
+        isSample: true,
+        identifier: 'XMAS-06',
+        title: '《The Art of Doing Nothing》',
+        formats: ['軟綿綿的 (´,,•ω•,,)', '方方正正的 □'],
+        subject: '#耍廢 #充電 #假日限定',
+        audiences: ['期末快崩潰的大學生 (╥﹏╥)', '冬天需要保暖的朋朋 (つ´ω`)つ'],
+        description: '獻給每天在文獻與死線之間奔波的你，今天允許自己理直氣壯地發呆一小時。',
+        warning: '使用後可能對早八產生強烈排斥反應',
+        creator: '範例館員｜無尾熊',
+        revealed: false
+      },
+      {
+        id: 'sample-7',
+        isSample: true,
+        identifier: 'XMAS-07',
+        title: '《微光夜行指南》',
+        formats: ['硬邦邦的 ( • ̀ω•́ )', '不規則形狀 ☆'],
+        subject: '#溫馨 #夜貓子 #氛圍感',
+        audiences: ['全人類 ✧*｡٩(ˊᗜˋ*)و✧*｡', '冬天需要保暖的朋朋 (つ´ω`)つ'],
+        description: '在平安夜的房間點亮它，瞬間就能把書桌變成北歐小木屋。',
+        warning: '小心看著它發呆忘記讀書',
+        creator: '範例館員｜螢火蟲',
+        revealed: false
+      },
+      {
+        id: 'sample-8',
+        isSample: true,
+        identifier: 'XMAS-08',
+        title: '《分類號 613.2 的甜蜜誘惑》',
+        formats: ['方方正正的 □', '搖起來有聲音 ( •̀ .̫ •́ )✧'],
+        subject: '#零食 #解壓 #咀嚼',
+        audiences: ['咖啡因／糖分依賴者 (*´∀`)~♥', '期末快崩潰的大學生 (╥﹏╥)'],
+        description: '寫期末報告寫到腦袋打結時，來一口就能瞬間啟動大腦的快樂中樞。',
+        warning: '請勿在圖書館安靜閱覽區大聲咀嚼',
+        creator: '範例館員｜薑餅人',
+        revealed: false
+      },
+      {
+        id: 'sample-9',
+        isSample: true,
+        identifier: 'XMAS-09',
+        title: '《掌心裡的冬季暖陽》',
+        formats: ['軟綿綿的 (´,,•ω•,,)', '不規則形狀 ☆'],
+        subject: '#保暖 #口袋小物 #貼心',
+        audiences: ['冬天需要保暖的朋朋 (つ´ω`)つ', '全人類 ✧*｡٩(ˊᗜˋ*)و✧*｡'],
+        description: '當台北冬天又濕又冷的時候，把它握在手裡就像拿到一杯剛泡好的熱可可。',
+        warning: '請勿邊騎腳踏車邊低頭把玩',
+        creator: '範例館員｜企鵝',
+        revealed: false
+      },
+      {
+        id: 'sample-10',
+        isSample: true,
+        identifier: 'XMAS-10',
+        title: '《Dewey Decimal Café》',
+        formats: ['方方正正的 □', '搖起來有聲音 ( •̀ .̫ •́ )✧'],
+        subject: '#咖啡 #提神 #圖資日常',
+        audiences: ['咖啡因／糖分依賴者 (*´∀`)~♥', '期末快崩潰的大學生 (╥﹏╥)'],
+        description: '每一口都像在深夜咖啡館裡整理書目，溫潤微苦卻讓人特別清醒。',
+        warning: '晚上十點後飲用請自行評估睡眠風險',
+        creator: '範例館員｜手沖大師',
+        revealed: false
+      },
+      {
+        id: 'sample-11',
+        isSample: true,
+        identifier: 'XMAS-11',
+        title: '《桌面秩序重建計畫》',
+        formats: ['硬邦邦的 ( • ̀ω•́ )', '方方正正的 □'],
+        subject: '#收納 #強迫症福音 #簡約',
+        audiences: ['全人類 ✧*｡٩(ˊᗜˋ*)و✧*｡', '期末快崩潰的大學生 (╥﹏╥)'],
+        description: '拯救被講義、紙膠帶與耳機線淹沒的書桌，讓空間像編目一樣整齊有序！',
+        warning: '整齊狀態可能只維持三天',
+        creator: '範例館員｜分類達人',
+        revealed: false
+      },
+      {
+        id: 'sample-12',
+        isSample: true,
+        identifier: 'XMAS-12',
+        title: '《Snowy Night Serenade》',
+        formats: ['硬邦邦的 ( • ̀ω•́ )', '不規則形狀 ☆'],
+        subject: '#治癒 #儀式感 #聖誕快樂',
+        audiences: ['全人類 ✧*｡٩(ˊᗜˋ*)و✧*｡', '冬天需要保暖的朋朋 (つ´ω`)つ'],
+        description: '不需要太多理由，純粹就是一份想在年末跟你說「今年也辛苦了」的小心意。',
+        warning: '拆開時可能會忍不住微笑',
+        creator: '範例館員｜聖誕老公公',
+        revealed: false
+      }
+    ];
+
+    let gifts = [];
+    let matches = [];
+    let pendingDeleteId = null;
+    let highlightedId = null;
+    let currentModalGiftId = null;
+    let isMouseEating = false;
+    let lastBooClickTime = 0;
+    let booSpeechTimer = null;
+    let booJumpTimer = null;
+
+    function init() {
+      loadGifts();
+      loadMatches();
+      renderCards();
+      renderMatchResults();
+      const urlEl = document.getElementById('sheet-csv-url');
+      if (urlEl) {
+        urlEl.value = localStorage.getItem(SHEET_URL_KEY) || DEFAULT_SHEET_CSV_URL;
+      }
+    }
+
+    function enterLibrary() {
+      const d = document.getElementById('door-page');
+      const app = document.getElementById('view-app');
+      d.classList.add('open');
+      setTimeout(() => {
+        d.style.display = 'none';
+        app.classList.remove('hidden');
+        renderCards();
+        requestAnimationFrame(() => app.classList.add('is-entered'));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 950);
+    }
+
+    function backToLanding() {
+      const d = document.getElementById('door-page');
+      const app = document.getElementById('view-app');
+      app.classList.remove('is-entered');
+      d.style.display = '';
+      requestAnimationFrame(() => d.classList.remove('open'));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function loadGifts() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            gifts = parsed;
+            return;
+          }
+        }
+        gifts = JSON.parse(JSON.stringify(SAMPLE_GIFTS));
+        saveGifts();
+      } catch (e) {
+        gifts = JSON.parse(JSON.stringify(SAMPLE_GIFTS));
+      }
+    }
+
+    function saveGifts() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(gifts));
+      } catch (e) {
+        console.error('Failed to save gifts', e);
+      }
+      updateBadge();
+    }
+
+    function loadMatches() {
+      try {
+        const saved = localStorage.getItem(MATCHES_KEY);
+        if (saved) matches = JSON.parse(saved);
+      } catch (e) {
+        matches = [];
+      }
+    }
+
+    function saveMatches() {
+      try {
+        localStorage.setItem(MATCHES_KEY, JSON.stringify(matches));
+      } catch (e) {
+        console.error('Failed to save matches', e);
+      }
+    }
+
+    function updateBadge() {
+      const badge = document.getElementById('gift-count-badge');
+      if (badge) badge.textContent = gifts.length;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+    }
+
+    // ==================== CHRISTMAS TREE -> GREEN SCREEN -> DROPPING GIFTS ====================
+    // Minimalist warm gift palette (solid fills, no interior patterns)
+    const GIFT_BOX_COLORS = [
+      { box: '#DB4F43', ribbon: '#EBE8DB', stroke: '#1D4344', w: 92 },
+      { box: '#B2CCC9', ribbon: '#DB4F43', stroke: '#1D4344', w: 84 },
+      { box: '#C6B598', ribbon: '#EBE8DB', stroke: '#1D4344', w: 98 },
+      { box: '#54848C', ribbon: '#EBE8DB', stroke: '#1D4344', w: 86 },
+      { box: '#EBE8DB', ribbon: '#DB4F43', stroke: '#1D4344', w: 90 }
+    ];
+
+    function buildGiftBoxSvg(g) {
+      return `
+        <svg viewBox="0 0 110 100" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <!-- Subtle shadow on the snow -->
+          <ellipse cx="55" cy="91" rx="34" ry="3" fill="#DDD2CB" opacity="0.5"/>
+          <!-- Solid gift box body -->
+          <rect x="20" y="38" width="70" height="52" rx="4" fill="${g.box}" stroke="${g.stroke}" stroke-width="2"/>
+          <!-- Single clean vertical ribbon -->
+          <rect x="50" y="38" width="10" height="52" fill="${g.ribbon}" stroke="${g.stroke}" stroke-width="1.8"/>
+          <!-- Minimal lid -->
+          <rect x="14" y="25" width="82" height="14" rx="3" fill="${g.box}" stroke="${g.stroke}" stroke-width="2"/>
+          <rect x="50" y="25" width="10" height="14" fill="${g.ribbon}" stroke="${g.stroke}" stroke-width="1.8"/>
+          <!-- Simple minimal bow -->
+          <path d="M55 25 C43 11 31 15 35 22 C37 25 47 25 55 25 Z" fill="${g.ribbon}" stroke="${g.stroke}" stroke-width="1.8"/>
+          <path d="M55 25 C67 11 79 15 75 22 C73 25 63 25 55 25 Z" fill="${g.ribbon}" stroke="${g.stroke}" stroke-width="1.8"/>
+        </svg>
+      `;
+    }
+
+    function createOverlaySnowflakes() {
+      const layer = document.getElementById('overlay-snow-layer');
+      if (!layer || layer.children.length > 0) return;
+      const flakes = ['•', '·'];
+      for (let i = 0; i < 20; i++) {
+        const el = document.createElement('span');
+        el.className = 'overlay-flake';
+        el.textContent = flakes[i % flakes.length];
+        el.style.left = (Math.random() * 100) + '%';
+        el.style.fontSize = (7 + Math.random() * 7) + 'px';
+        el.style.opacity = (0.35 + Math.random() * 0.4).toFixed(2);
+        el.style.animationDuration = (6 + Math.random() * 6) + 's';
+        el.style.animationDelay = (-Math.random() * 10) + 's';
+        layer.appendChild(el);
+      }
+    }
+
+    function openChristmasDraw() {
+      const treeBtn = document.getElementById('xmas-tree-btn');
+      const overlay = document.getElementById('green-gift-overlay');
+      if (!treeBtn || !overlay) return;
+
+      treeBtn.classList.add('tree-zooming');
+      setTimeout(() => {
+        createOverlaySnowflakes();
+        overlay.classList.add('active');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.getElementById('draw-results-wrapper').classList.add('hidden');
+        renderFallingGifts();
+        setTimeout(() => {
+          treeBtn.classList.remove('tree-zooming');
+        }, 400);
+      }, 820);
+    }
+
+    function closeChristmasDraw() {
+      const overlay = document.getElementById('green-gift-overlay');
+      const treeBtn = document.getElementById('xmas-tree-btn');
+      if (overlay) {
+        overlay.classList.remove('active');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
+      if (treeBtn) treeBtn.classList.remove('tree-zooming');
+    }
+
+    function renderFallingGifts() {
+      const container = document.getElementById('falling-gifts-container');
+      if (!container) return;
+      container.innerHTML = GIFT_BOX_COLORS.map((g, i) => `
+        <button class="drop-gift-btn" onclick="revealFromGiftBox(event)"
+          style="width:${g.w}px; animation-delay:${(i * 0.1 + 0.05).toFixed(2)}s;"
+          aria-label="拆開禮物抽籤" title="點我展開隨機抽籤">
+          ${buildGiftBoxSvg(g)}
+        </button>
+      `).join('');
+    }
+
+    function revealFromGiftBox(event) {
+      if (gifts.length < 2) {
+        document.getElementById('draw-results-wrapper').classList.remove('hidden');
+        renderMatchResults();
+        showToast('至少需要 2 份禮物才能進行配對喔 🥺');
+        return;
+      }
+      if (event) burstConfetti(event.clientX, event.clientY);
+      matches = generateDerangement(gifts);
+      saveMatches();
+      document.getElementById('draw-results-wrapper').classList.remove('hidden');
+      renderMatchResults();
+      const wrap = document.getElementById('draw-results-wrapper');
+      if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast('🎲 禮物拆開囉！配對結果出來啦 ✨');
+    }
+
+    // ==================== BOOKSHELF & BOO ====================
+    const BOOK_COLORS = ['#54848C', '#B2CCC9', '#DB4F43', '#C6B598', '#1D4344', '#6B99A0'];
+    const BOOK_SIZES = [[194,48],[162,40],[210,56],[178,44],[150,52],[202,38],[172,58],[188,46]];
+
+    function hideBooSpeech() {
+      clearTimeout(booSpeechTimer);
+      const bubble = document.getElementById('boo-speech');
+      if (bubble) bubble.classList.remove('show');
+    }
+
+    function sayKitty() {
+      const m = document.getElementById('mouse-btn');
+      const bubble = document.getElementById('boo-speech');
+      if (!m || !bubble) return;
+
+      // Force reflow so rapid single clicks replay the jump-shake animation
+      clearTimeout(booJumpTimer);
+      m.classList.remove('jump-shake');
+      void m.offsetWidth;
+      m.classList.add('jump-shake');
+      booJumpTimer = setTimeout(() => m.classList.remove('jump-shake'), 520);
+
+      // Pop out "Kitty!" speech bubble and auto-hide after 1.8s
+      clearTimeout(booSpeechTimer);
+      bubble.classList.add('show');
+      booSpeechTimer = setTimeout(() => bubble.classList.remove('show'), 1800);
+    }
+
+    function handleBooClick(event) {
+      if (isMouseEating) return;
+      const now = Date.now();
+      // Support both desktop double-click (detail === 2) and mobile rapid double-tap
+      const isDouble = (event && event.detail === 2) || (lastBooClickTime > 0 && now - lastBooClickTime < 380);
+      if (isDouble) {
+        lastBooClickTime = 0;
+        clearTimeout(booJumpTimer);
+        const m = document.getElementById('mouse-btn');
+        if (m) m.classList.remove('jump-shake');
+        hideBooSpeech();
+        triggerMouseEat();
+        return;
+      }
+      lastBooClickTime = now;
+      sayKitty();
+    }
+
+    function renderCards() {
+      updateBadge();
+      const shelvesContainer = document.getElementById('bookshelf-shelves');
+      const emptyOverlay = document.getElementById('empty-shelf-overlay');
+      if (!shelvesContainer || !emptyOverlay) return;
+
+      if (!gifts.length) {
+        shelvesContainer.innerHTML = `<div class="shelf-row"></div><div class="shelf-plank"></div>`;
+        emptyOverlay.classList.remove('hidden');
+        if (!isMouseEating) parkMouse();
+        return;
+      }
+
+      emptyOverlay.classList.add('hidden');
+
+      const booksHtml = gifts.map((gift, i) => {
+        const [h, w] = BOOK_SIZES[i % BOOK_SIZES.length];
+        const color = BOOK_COLORS[i % BOOK_COLORS.length];
+        const shortTitle = String(gift.title || '').replace(/[《》]/g, '');
+        const callNum = escapeHtml(gift.identifier).replace('-', '<br>');
+        const delay = Math.min(i * 0.04, 0.48).toFixed(2);
+
+        return `
+          <button id="book-${gift.id}"
+            onclick="openMetadataModal('${gift.id}')"
+            onmouseenter="previewBook('${gift.id}', this)"
+            onmouseleave="clearBookPreview()"
+            onfocus="previewBook('${gift.id}', this)"
+            onblur="clearBookPreview()"
+            style="height:${h}px; width:${w}px; background:${color}; animation-delay:${delay}s;"
+            class="book-spine spine-enter ${gift.id === highlightedId ? 'random-selected' : ''}"
+            title="${escapeHtml(gift.identifier)}｜${escapeHtml(gift.title)}">
+            <span class="book-gold-band" style="top:9px;"></span>
+            <span class="book-title-vert">${escapeHtml(shortTitle)}</span>
+            <span class="book-call-label">${callNum}</span>
+          </button>
+        `;
+      }).join('');
+
+      shelvesContainer.innerHTML = `<div class="shelf-row">${booksHtml}</div><div class="shelf-plank"></div>`;
+      if (!isMouseEating) parkMouse();
+    }
+
+    function moveMouse(x, y) {
+      const m = document.getElementById('mouse-btn');
+      if (!m) return;
+      const old = m._x || 0;
+      m.classList.toggle('left', x < old);
+      m._x = x;
+      m.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    function parkMouse() {
+      const stage = document.getElementById('shelf-stage');
+      if (!stage) return;
+      moveMouse(Math.max(0, stage.clientWidth - 115), 2);
+      const m = document.getElementById('mouse-btn');
+      if (m) m.classList.remove('left');
+    }
+
+    const waitMs = ms => new Promise(r => setTimeout(r, ms));
+
+    function spawnCrumbs(x, y, color) {
+      const stage = document.getElementById('shelf-stage');
+      if (!stage) return;
+      for (let i = 0; i < 6; i++) {
+        const c = document.createElement('span');
+        c.className = 'crumb';
+        c.style.cssText = `left:${x}px; top:${y}px; background:${i % 2 ? color : '#CCA754'}; --x:${Math.random() * 80 - 40}px;`;
+        stage.appendChild(c);
+        setTimeout(() => c.remove(), 720);
+      }
+    }
+
+    async function triggerMouseEat() {
+      if (isMouseEating) return;
+      hideBooSpeech();
+      if (!gifts.length) {
+        showToast('書櫃已經空空如也囉！快點「(書櫃亂掉了😭拯救館藏!)」補書吧 ✨');
+        return;
+      }
+
+      isMouseEating = true;
+      const stage = document.getElementById('shelf-stage');
+      const m = document.getElementById('mouse-btn');
+      const books = Array.from(document.querySelectorAll('.book-spine'));
+      const stepMs = Math.max(55, Math.min(120, 950 / Math.max(1, books.length)));
+
+      for (const el of books) {
+        const s = stage.getBoundingClientRect();
+        const b = el.getBoundingClientRect();
+        const x = b.left - s.left;
+        const y = b.top - s.top;
+        moveMouse(Math.max(-10, x - 40), y - 24);
+        await waitMs(140);
+        m.classList.add('chomp');
+
+        const randX = Math.floor(Math.random() * 140 - 70);
+        const randY = Math.floor(Math.random() * 48 + 16);
+        const randRot = Math.floor(Math.random() * 130 - 65);
+        el.classList.add('is-messed');
+        el.style.transition = 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease';
+        el.style.transform = `translate(${randX}px, ${randY}px) rotate(${randRot}deg)`;
+        spawnCrumbs(x + b.width / 2, y + b.height / 2, el.style.backgroundColor);
+
+        await waitMs(stepMs);
+        m.classList.remove('chomp');
+      }
+
+      await waitMs(350);
+      parkMouse();
+      const emptyOverlay = document.getElementById('empty-shelf-overlay');
+      if (emptyOverlay) emptyOverlay.classList.remove('hidden');
+
+      gifts = [];
+      matches = [];
+      highlightedId = null;
+      saveMatches();
+      saveGifts();
+      isMouseEating = false;
+      renderMatchResults();
+      showToast('哎呀！阿布把書櫃弄亂啦！快點「(書櫃亂掉了😭拯救館藏!)」整理吧');
+    }
+
+    window.addEventListener('resize', () => {
+      if (!isMouseEating) renderCards();
+    });
+
+    function toggleReveal(id, event) {
+      const gift = gifts.find(g => g.id === id);
+      if (!gift) return;
+      gift.revealed = !gift.revealed;
+      saveGifts();
+      if (gift.revealed && event) burstConfetti(event.clientX, event.clientY);
+      if (currentModalGiftId === id) renderModalCreator(gift);
+      renderCards();
+    }
+
+    // ==================== PAIRING LOGIC ====================
+    function generateDerangement(items) {
+      const n = items.length;
+      if (n < 2) return [];
+      const indices = Array.from({ length: n }, (_, i) => i);
+      let valid = false;
+      let attempts = 0;
+      while (!valid && attempts < 1000) {
+        attempts++;
+        for (let i = n - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+        valid = indices.every((val, i) => val !== i);
+      }
+      if (!valid) {
+        for (let i = 0; i < n; i++) indices[i] = (i + 1) % n;
+      }
+      return items.map((giver, i) => ({
+        giverId: giver.id,
+        receiverGiftId: items[indices[i]].id
+      }));
+    }
+
+    function runGiftMatching() {
+      if (gifts.length < 2) {
+        renderMatchResults();
+        showToast('至少需要 2 份禮物才能配對喔 🥺');
+        return;
+      }
+      matches = generateDerangement(gifts);
+      saveMatches();
+      renderMatchResults();
+      const btn = document.getElementById('match-start-btn');
+      if (btn) {
+        const rect = btn.getBoundingClientRect();
+        burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      }
+      showToast('🎲 配對完成！每個人都抽到不同的禮物囉 ✨');
+    }
+
+    function renderMatchResults() {
+      const warning = document.getElementById('match-warning');
+      const warningCount = document.getElementById('match-warning-count');
+      const container = document.getElementById('match-results-container');
+      const startBtn = document.getElementById('match-start-btn');
+      const toggleDonor = document.getElementById('toggle-donor-names');
+      if (!container) return;
+      const showNames = toggleDonor ? toggleDonor.checked : true;
+
+      if (gifts.length < 2) {
+        if (warning) warning.classList.remove('hidden');
+        if (warningCount) warningCount.textContent = gifts.length;
+        container.innerHTML = '';
+        if (startBtn) startBtn.innerHTML = '🎲 開始配對抽籤！';
+        return;
+      }
+
+      if (warning) warning.classList.add('hidden');
+      const giftMap = new Map(gifts.map(g => [g.id, g]));
+      const validMatches = matches.filter(m => giftMap.has(m.giverId) && giftMap.has(m.receiverGiftId));
+
+      if (!validMatches.length) {
+        if (startBtn) startBtn.innerHTML = '開始抽籤';
+        container.innerHTML = `
+          <div class="line-box text-center py-12 px-4">
+            <div class="text-4xl mb-2">✨</div>
+            <p class="font-bold text-cocoa mb-1">已經有 ${gifts.length} 份秘密館藏準備就緒！</p>
+            <p class="text-xs sm:text-sm text-cocoa-light">點擊上方「開始抽籤」馬上產生不撞號的配對結果吧～</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (startBtn) startBtn.innerHTML = '重新抽籤';
+      container.innerHTML = validMatches.map((m, idx) => {
+        const giver = giftMap.get(m.giverId);
+        const receiverGift = giftMap.get(m.receiverGiftId);
+        const giverLabel = showNames
+          ? `<span class="font-black text-strawberry">${escapeHtml(giver.creator)}</span>`
+          : `<span class="font-black text-cocoa">${escapeHtml(giver.identifier)} 的捐贈者</span>`;
+
+        return `
+          <div class="line-box p-4 flex flex-wrap items-center justify-between gap-3 match-row-enter" style="animation-delay:${Math.min(idx * 0.06, 0.5).toFixed(2)}s;">
+            <div class="flex items-center gap-2 sm:gap-3 text-sm sm:text-base">
+              <span class="font-en-bold w-7 h-7 rounded-full bg-[#CCA754] border-2 border-[#1D4344] text-cocoa text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+              <div>
+                ${giverLabel}
+                <span class="mx-1.5 text-peach font-bold">➡️ 抽到了</span>
+                <span class="font-en-bold px-2.5 py-0.5 rounded-full bg-strawberry text-white text-xs sm:text-sm tracking-wide">${escapeHtml(receiverGift.identifier)}</span>
+              </div>
+            </div>
+            <button onclick="openMetadataModal('${receiverGift.id}')"
+              class="line-btn px-3.5 py-1.5 bg-pine-light text-pine font-bold text-xs">
+              🔍 查看 Metadata
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== MODAL: RETRO CATALOG CARD ====================
+    function renderModalCreator(gift) {
+      const area = document.getElementById('meta-modal-creator-area');
+      if (!area) return;
+      if (gift.revealed) {
+        area.innerHTML = `
+          <div class="animate-pop bg-[#F4EFE3] border border-[#8B3A3A]/35 rounded px-3 py-2.5 text-center">
+            <div class="text-[11px] font-bold text-[#8B3A3A] mb-0.5">✨ 創作者／捐贈者 <span class="font-en-bold">Creator</span></div>
+            <div class="text-lg font-bold text-[#2C241E]">${escapeHtml(gift.creator)}</div>
+            <button onclick="toggleReveal('${gift.id}', event)" class="mt-1 text-[11px] text-[#6B5A4E] underline hover:text-[#8B3A3A]">
+              再藏起來 🙈
+            </button>
+          </div>
+        `;
+      } else {
+        area.innerHTML = `
+          <button onclick="toggleReveal('${gift.id}', event)"
+            class="w-full py-2.5 rounded bg-[#8B3A3A] hover:bg-[#732B2B] text-[#FDF8EF] font-bold text-sm transition-all flex items-center justify-center gap-1.5">
+            點擊揭曉捐贈者 / <span class="font-en-bold">Creator</span> ✨
+          </button>
+        `;
+      }
+    }
+
+    function openMetadataModal(giftId) {
+      const g = gifts.find(x => x.id === giftId);
+      if (!g || isMouseEating) return;
+      currentModalGiftId = giftId;
+      document.getElementById('meta-modal-id').textContent = g.identifier;
+      document.getElementById('meta-modal-title').textContent = g.title;
+      document.getElementById('meta-modal-formats').textContent = (g.formats || []).join('；') || '神祕形態';
+      document.getElementById('meta-modal-audiences').textContent = (g.audiences || []).join('；') || '全人類';
+      document.getElementById('meta-modal-desc').textContent = g.description || '猜猜看我是什麼～';
+
+      const tagsContainer = document.getElementById('meta-modal-tags');
+      const tags = String(g.subject || '').split(/[\s#,，、]+/).filter(Boolean);
+      tagsContainer.innerHTML = tags.map(t =>
+        `<span class="inline-block px-2.5 py-0.5 text-sm font-bold text-[#8B3A3A] bg-[#FBF6EC] border border-[#C26464]/70 rounded shadow-sm">#${escapeHtml(t)}</span>`
+      ).join('');
+
+      const warnBox = document.getElementById('meta-modal-warning-box');
+      if (g.warning) {
+        warnBox.classList.remove('hidden');
+        document.getElementById('meta-modal-warning').textContent = '⚠️ ' + g.warning;
+      } else {
+        warnBox.classList.add('hidden');
+      }
+
+      renderModalCreator(g);
+      const modal = document.getElementById('metadata-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMetadataModal() {
+      currentModalGiftId = null;
+      const modal = document.getElementById('metadata-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function askDeleteFromModal() {
+      if (!currentModalGiftId) return;
+      pendingDeleteId = currentModalGiftId;
+      closeMetadataModal();
+      const dm = document.getElementById('delete-modal');
+      dm.classList.remove('hidden');
+      dm.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      const dm = document.getElementById('delete-modal');
+      dm.classList.add('hidden');
+      dm.classList.remove('flex');
+    }
+
+    function confirmDelete() {
+      if (pendingDeleteId) {
+        gifts = gifts.filter(g => g.id !== pendingDeleteId);
+        matches = [];
+        saveMatches();
+        saveGifts();
+        renderCards();
+        renderMatchResults();
+        showToast('已註銷該筆館藏 🗑️');
+      }
+      closeDeleteModal();
+    }
+
+    // ==================== GOOGLE SHEET CSV IMPORT ====================
+    function openImportModal() {
+      const savedUrl = localStorage.getItem(SHEET_URL_KEY) || DEFAULT_SHEET_CSV_URL;
+      document.getElementById('sheet-csv-url').value = savedUrl;
+      const modal = document.getElementById('import-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeImportModal() {
+      const modal = document.getElementById('import-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function restoreSampleBooks() {
+      gifts = JSON.parse(JSON.stringify(SAMPLE_GIFTS));
+      matches = [];
+      highlightedId = null;
+      saveMatches();
+      saveGifts();
+      renderCards();
+      renderMatchResults();
+      closeImportModal();
+      showToast('✨ 已放回 12 本範例書籍！');
+    }
+
+    function parseCSV(text) {
+      // 移除可能存在的 UTF-8 BOM
+      const cleanText = String(text || '').replace(/^\uFEFF/, '');
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let inQuotes = false;
+      for (let i = 0; i < cleanText.length; i++) {
+        const ch = cleanText[i];
+        const next = cleanText[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cell += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ',') { row.push(cell.trim()); cell = ''; }
+          else if (ch === '\r' && next === '\n') { row.push(cell.trim()); rows.push(row); row = []; cell = ''; i++; }
+          else if (ch === '\n' || ch === '\r') { row.push(cell.trim()); rows.push(row); row = []; cell = ''; }
+          else { cell += ch; }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell.trim());
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function applyImportedCSV(csvText, sourceLabel = 'Google 表單紀錄') {
+      const trimmed = String(csvText || '').replace(/^\uFEFF/, '').trim();
+      if (!trimmed || /^<!doctype\s+html|^<html/i.test(trimmed)) {
+        showToast('取得的內容是網頁而非 CSV，請確認試算表已「發布到網路」且格式為 CSV');
+        return false;
+      }
+
+      const rows = parseCSV(trimmed);
+      if (rows.length < 2) {
+        showToast('試算表目前還沒有任何填答紀錄喔 🥺');
+        return false;
+      }
+
+      const headers = rows[0];
+      const findCol = (keywords, fallbackIdx) => {
+        const idx = headers.findIndex(h => keywords.some(k => String(h).toLowerCase().includes(k.toLowerCase())));
+        return idx !== -1 ? idx : fallbackIdx;
+      };
+
+      const cId = findCol(['識別碼', '編號', 'identifier'], 1);
+      const cTitle = findCol(['題名', '書名', 'title'], 2);
+      const cFormat = findCol(['物理形態', '形態', 'format'], 3);
+      const cSubject = findCol(['關鍵字', '主題', 'subject', 'keyword'], 4);
+      const cAudience = findCol(['適用對象', '對象', 'audience'], 5);
+      const cDesc = findCol(['摘要', '介紹', 'description'], 6);
+      const cWarning = findCol(['限制', '警語', 'warning', 'rights'], 7);
+      const cCreator = findCol(['創作者', '捐贈者', '姓名', 'creator'], 8);
+
+      const imported = rows.slice(1)
+        .filter(r => r.some(cell => cell.trim() !== ''))
+        .map((r, i) => ({
+          id: 'sheet-' + i,
+          isSample: false,
+          identifier: (r[cId] || `XMAS-${String(i + 1).padStart(2, '0')}`).trim(),
+          title: (r[cTitle] || '《未命名秘密館藏》').trim(),
+          formats: r[cFormat] ? r[cFormat].split(/,\s+|、|；/).map(s => s.trim()).filter(Boolean) : ['神祕形態'],
+          subject: (r[cSubject] || '#神秘禮物').trim(),
+          audiences: r[cAudience] ? r[cAudience].split(/,\s+|、|；/).map(s => s.trim()).filter(Boolean) : ['全人類'],
+          description: (r[cDesc] || '猜猜看我是什麼～').trim(),
+          warning: (r[cWarning] || '').trim(),
+          creator: (r[cCreator] || '神秘館員').trim(),
+          revealed: false
+        }));
+
+      if (!imported.length) {
+        showToast('試算表目前沒有有效的資料列喔 🥺');
+        return false;
+      }
+
+      gifts = imported;
+      matches = [];
+      highlightedId = null;
+      saveMatches();
+      saveGifts();
+      renderCards();
+      renderMatchResults();
+      closeImportModal();
+      showToast(`✨ 成功同步 ${imported.length} 筆${sourceLabel}！`);
+      return true;
+    }
+
+    async function importFromGoogleSheet() {
+      const urlInput = document.getElementById('sheet-csv-url').value.trim();
+      const btn = document.getElementById('import-submit-btn');
+
+      if (!urlInput) {
+        showToast('請先貼上 Google 試算表的 CSV 網址喔！');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⏳ 正在讀取試算表...';
+
+      try {
+        // 不額外加自訂參數，改用 cache: 'no-store' 取得最新資料
+        const res = await fetch(urlInput, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const csvText = await res.text();
+        if (applyImportedCSV(csvText)) {
+          localStorage.setItem(SHEET_URL_KEY, urlInput);
+        }
+      } catch (err) {
+        console.error('CSV import error:', err);
+        const isLocal = window.location.protocol === 'file:';
+        showToast(isLocal
+          ? '本機開啟被瀏覽器擋住連線，請改用下方「手動上傳 .csv 檔案」'
+          : `讀取失敗（${err.message || '連線錯誤'}），請確認連結已公開發布或改用上傳 CSV`
+        );
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '確認，重新裝滿書櫃';
+      }
+    }
+
+    function importFromCSVFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        applyImportedCSV(reader.result, '本機 CSV 紀錄');
+        event.target.value = '';
+      };
+      reader.onerror = () => {
+        showToast('讀取檔案失敗，請確認檔案為 UTF-8 編碼的 .csv');
+        event.target.value = '';
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function burstConfetti(x, y) {
+      const emojis = ['✨', '🎄', '🎁', '❄️', '💖', '⭐'];
+      for (let i = 0; i < 14; i++) {
+        const span = document.createElement('span');
+        span.className = 'confetti-particle';
+        span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        span.style.left = x + 'px';
+        span.style.top = y + 'px';
+        const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.4;
+        const dist = 60 + Math.random() * 80;
+        span.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+        span.style.setProperty('--ty', Math.sin(angle) * dist - 30 + 'px');
+        span.style.setProperty('--rot', (Math.random() - 0.5) * 360 + 'deg');
+        document.body.appendChild(span);
+        setTimeout(() => span.remove(), 1000);
+      }
+    }
+
+
+    // ==================== EDITORIAL MOTION & INTERACTION HELPERS ====================
+    function previewBook(giftId, el) {
+      if (isMouseEating) return;
+      const g = gifts.find(x => x.id === giftId);
+      const bar = document.getElementById('book-hover-preview');
+      const pid = document.getElementById('preview-id');
+      const ptitle = document.getElementById('preview-title');
+      if (g && bar && pid && ptitle) {
+        pid.textContent = g.identifier;
+        ptitle.textContent = g.title;
+        bar.classList.add('visible');
+      }
+      if (el) {
+        clearNeighborClasses();
+        const prev = el.previousElementSibling;
+        const next = el.nextElementSibling;
+        if (prev && prev.classList.contains('book-spine')) prev.classList.add('neighbor-left');
+        if (next && next.classList.contains('book-spine')) next.classList.add('neighbor-right');
+      }
+    }
+
+    function clearNeighborClasses() {
+      document.querySelectorAll('.book-spine.neighbor-left, .book-spine.neighbor-right').forEach(node => {
+        node.classList.remove('neighbor-left', 'neighbor-right');
+      });
+    }
+
+    function clearBookPreview() {
+      const bar = document.getElementById('book-hover-preview');
+      if (bar) bar.classList.remove('visible');
+      clearNeighborClasses();
+    }
+
+    // Subtle pointer parallax on the landing door page (disabled for reduced motion / touch)
+    (function setupDoorParallax() {
+      const doorPage = document.getElementById('door-page');
+      if (!doorPage || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      let rafId = null;
+      let targetX = 0, targetY = 0;
+
+      doorPage.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || doorPage.classList.contains('open')) return;
+        targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+        targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+        if (!rafId) {
+          rafId = requestAnimationFrame(() => {
+            doorPage.querySelectorAll('[data-parallax]').forEach(el => {
+              const depth = parseFloat(el.getAttribute('data-parallax')) || 0;
+              el.style.transform = `translate3d(${(targetX * depth).toFixed(1)}px, ${(targetY * depth * 0.6).toFixed(1)}px, 0)`;
+            });
+            rafId = null;
+          });
+        }
+      });
+
+      doorPage.addEventListener('pointerleave', () => {
+        doorPage.querySelectorAll('[data-parallax]').forEach(el => {
+          el.style.transform = '';
+        });
+      });
+    })();
+
+    window.onload = init;
+  </script>
+  <!-- ==================== v4 互動動態層（不改動原內容與配色） ==================== -->
+  <style>
+    .door-col, .drop-gift-btn, #xmas-tree-btn, #mouse-btn { cursor: grab; user-select: none; -webkit-user-drag: none; }
+    .door-col { touch-action: pan-y; }
+    .drop-gift-btn, #xmas-tree-btn, #mouse-btn { touch-action: none; }
+    .is-dragging { cursor: grabbing !important; position: relative; z-index: 65; }
+    #mouse-btn.is-dragging { position: absolute; }
+    .snow-ground-stage { overflow: visible; }
+    .shelf-row .book-spine { transition: transform .36s var(--ease-out-expo), translate .22s var(--ease-out-expo), opacity .3s; }
+    .shelf-row .book-spine:hover:not(.random-selected) { transform: none; }
+    .shelf-row .book-spine:focus-visible { translate: 0 -18px; }
+    .hop { display: inline-block; transition: translate .35s var(--ease-spring-soft); }
+    .hop:hover { translate: 0 -8px; }
+    #xmas-tree-btn { transform-origin: bottom center; transition: transform .4s var(--ease-out-expo), rotate .4s var(--ease-out-expo); }
+    #metadata-modal { perspective: 900px; }
+    #metadata-modal .retro-card { transition: rotate .25s ease-out; }
+  </style>
+  <script>
+  (() => {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 進場動畫結束後釋放 transform，讓滑鼠視差、書本弄倒效果能正常運作
+    document.addEventListener('animationend', e => {
+      const el = e.target;
+      if (e.animationName === 'spine-rise') el.classList.remove('spine-enter');
+      if (e.animationName === 'editorial-rise' && el.classList.contains('door-reveal')) {
+        el.style.opacity = 1; el.style.animation = 'none';
+      }
+      if (e.animationName === 'gift-drop-in') { el.style.animation = 'none'; }
+    });
+    if (calm) return;
+
+    // 大門標題：逐字跳起
+    document.querySelectorAll('#door-page h1').forEach(h => {
+      h.setAttribute('aria-label', h.textContent);
+      [...h.childNodes].filter(n => n.nodeType === 3).forEach(n => {
+        const f = document.createDocumentFragment();
+        [...n.textContent.trim()].forEach(c => {
+          if (c === ' ') return f.append(' ');
+          const s = document.createElement('span');
+          s.className = 'hop'; s.textContent = c; s.setAttribute('aria-hidden', 'true');
+          f.append(s);
+        });
+        n.replaceWith(f);
+      });
+    });
+
+    // 拖曳後彈回原位（標題、聖誕樹、阿布、禮物盒）
+    let drag = null, dragged = false;
+    function springBack(el, x, y) {
+      let vx = 0, vy = 0;
+      cancelAnimationFrame(el._spring);
+      (function step() {
+        vx = (vx - x * 0.12) * 0.78; vy = (vy - y * 0.12) * 0.78;
+        x += vx; y += vy;
+        const done = Math.abs(x) + Math.abs(y) + Math.abs(vx) + Math.abs(vy) < 0.6;
+        el.style.translate = done ? '' : `${x}px ${y}px`;
+        el.style.rotate = done ? '' : `${vx * 0.5}deg`;
+        if (!done) el._spring = requestAnimationFrame(step);
+        else el.classList.remove('is-dragging');
+      })();
+    }
+    document.addEventListener('pointerdown', e => {
+      const el = e.target.closest('.door-col, .drop-gift-btn, #xmas-tree-btn, #mouse-btn');
+      dragged = false;
+      if (!el || e.button > 0 || (el.id === 'mouse-btn' && isMouseEating)) return;
+      cancelAnimationFrame(el._spring);
+      drag = { el, sx: e.clientX, sy: e.clientY, x: 0, y: 0 };
+    });
+    window.addEventListener('pointermove', e => {
+      if (!drag) return;
+      drag.x = e.clientX - drag.sx; drag.y = e.clientY - drag.sy;
+      if (!dragged && Math.hypot(drag.x, drag.y) < 7) return;
+      dragged = true;
+      drag.el.classList.add('is-dragging');
+      drag.el.style.translate = `${drag.x}px ${drag.y}px`;
+    });
+    const release = () => {
+      if (drag && dragged) springBack(drag.el, drag.x, drag.y);
+      drag = null;
+      setTimeout(() => dragged = false, 0);
+    };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    window.addEventListener('dragstart', e => e.preventDefault());
+    window.addEventListener('click', e => {
+      if (dragged) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+
+    // 跟隨游標：書本波浪抬起、聖誕樹傾向游標、目錄卡微傾斜
+    window.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      document.querySelectorAll('.book-spine').forEach(b => {
+        const row = b.parentElement.getBoundingClientRect();
+        const r = b.getBoundingClientRect();
+        const near = !isMouseEating && e.clientY > row.top && e.clientY < row.bottom
+          ? Math.max(0, 1 - Math.abs(e.clientX - r.left - r.width / 2) / 120) : 0;
+        b.style.translate = near ? `0 ${-20 * near * near}px` : '';
+      });
+      const tree = document.getElementById('xmas-tree-btn');
+      if (tree && !drag && !tree.classList.contains('is-dragging')) {
+        const r = tree.getBoundingClientRect();
+        const d = e.clientX - r.left - r.width / 2;
+        tree.style.rotate = Math.abs(d) < 260 ? `${d / 40}deg` : '';
+      }
+      const card = document.querySelector('#metadata-modal.flex .retro-card');
+      if (card) {
+        const r = card.getBoundingClientRect();
+        const clamp = v => Math.max(-1, Math.min(1, v));
+        const x = clamp((e.clientX - r.left) / r.width * 2 - 1);
+        const y = clamp((e.clientY - r.top) / r.height * 2 - 1);
+        card.style.rotate = `${-y} ${x} 0 ${Math.hypot(x, y) * 3}deg`;
+      }
+    });
+  })();
+  </script>
+  <script>
+  // 滑鼠移到阿布身上：說 Kitty! 並小幅晃動
+  (() => {
+    const boo = document.getElementById('mouse-btn');
+    const bubble = document.getElementById('boo-speech');
+    boo.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'mouse' || e.buttons || isMouseEating) return;
+      clearTimeout(booSpeechTimer);
+      bubble.classList.add('show');
+      booSpeechTimer = setTimeout(() => bubble.classList.remove('show'), 1800);
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      boo.querySelector('svg').animate(
+        { translate: ['0 0', '-6px -4px', '5px -2px', '-3px -1px', '0 0'] },
+        { duration: 600, easing: 'ease-in-out' });
+    });
+  })();
+  </script>
+  <style>
+    .guess-btn { flex: 1; min-width: 90px; padding: 8px 6px; border: 1.5px solid #8B3A3A; border-radius: 4px; background: #FBF6EC; color: #2C241E; font-weight: 700; font-size: 13px; transition: translate .2s; }
+    .guess-btn:hover { translate: 0 -3px; }
+    .date-stamp { display: inline-block; margin: 8px 0 2px; padding: 4px 14px; border: 3px double #8B3A3A; border-radius: 6px; color: #8B3A3A; font: 700 13px/1.4 'Special Elite', 'Noto Serif TC', monospace; rotate: -6deg; }
+    .date-stamp.hit { animation: stamp-hit .4s cubic-bezier(.5, 0, .9, .4) both; }
+    @keyframes stamp-hit { from { opacity: 0; scale: 2.6; } to { opacity: .9; scale: 1; } }
+  </style>
+  <script>
+  // 猜猜是誰送的 + 借閱章
+  (() => {
+    const baseRender = renderModalCreator;
+    const verdicts = {};  // 每本書的猜測結果
+    let justRevealed = null;
+    const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
+
+    renderModalCreator = function (gift) {
+      baseRender(gift);
+      const area = document.getElementById('meta-modal-creator-area');
+      if (gift.revealed) {
+        const d = new Date();
+        const date = `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
+        const note = verdicts[gift.id] ? `<p class="text-sm font-bold text-[#8B3A3A] mb-1">${verdicts[gift.id]}</p>` : '';
+        area.insertAdjacentHTML('afterbegin', note);
+        area.insertAdjacentHTML('beforeend',
+          `<div class="text-center"><span class="date-stamp ${justRevealed === gift.id ? 'hit' : ''}">已借閱　${date}</span></div>`);
+        justRevealed = null;
+        return;
+      }
+      delete verdicts[gift.id];
+      const others = shuffle([...new Set(gifts.map(g => g.creator))].filter(n => n !== gift.creator)).slice(0, 2);
+      if (!others.length) return;
+      const box = document.createElement('div');
+      box.className = 'mb-3';
+      box.innerHTML = '<p class="retro-card-label mb-1.5">猜猜是誰送的？</p><div class="flex flex-wrap gap-2"></div>';
+      shuffle([gift.creator, ...others]).forEach(name => {
+        const b = document.createElement('button');
+        b.className = 'guess-btn';
+        b.textContent = name;
+        b.onclick = e => {
+          verdicts[gift.id] = name === gift.creator ? '猜對了！🎉' : `差一點！你猜的是「${escapeHtml(name)}」`;
+          toggleReveal(gift.id, e);
+        };
+        box.lastChild.append(b);
+      });
+      area.prepend(box);
+    };
+
+    const baseToggle = toggleReveal;
+    toggleReveal = function (id, event) {
+      const g = gifts.find(x => x.id === id);
+      if (g && !g.revealed) justRevealed = id;
+      baseToggle(id, event);
+    };
+  })();
+  </script>
+  <style>
+    #room { min-height: calc(100svh - 100px); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 24px; padding-bottom: 16px; }
+    .room-row { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: end; gap: 3vw; width: 100%; max-width: 820px; border-bottom: 2.5px solid #1D4344; }
+    .room-row button { background: none; border: 0; cursor: pointer; padding: 0; transition: translate .3s; }
+    .room-row button:hover, .room-row button:focus-visible { translate: 0 -8px; }
+    .room-row svg { display: block; width: 100%; max-width: 230px; height: auto; margin: auto; }
+    .room-row span { display: block; font-weight: 700; font-size: 14px; padding: 8px 0; }
+    .room-window { align-self: center; }
+    .flake { animation: flake 5s linear infinite; }
+    @keyframes flake { from { transform: translateY(-20px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(70px); opacity: 0; } }
+    .room-tree.tree-zooming { position: relative; z-index: 60; animation: tree-zoom-green .9s cubic-bezier(.55,.055,.675,.19) forwards; }
+    #tab-display { scroll-margin-top: 24px; min-height: 80svh; display: flex; flex-direction: column; justify-content: center; }
+    #view-app #green-gift-overlay { position: relative; inset: auto; z-index: 1; opacity: 1; pointer-events: auto; min-height: 100svh; overflow: hidden; }
+    #view-app .snow-layer { position: absolute; }
+  </style>
+  <script>
+  // 由上往下：小房間 → 書櫃 → 交換禮物
+  (() => {
+    const app = document.getElementById('view-app');
+    const shelf = document.getElementById('tab-display');
+    const draw = document.getElementById('green-gift-overlay');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const go = (el, how) => el.scrollIntoView({ behavior: how || (calm ? 'auto' : 'smooth'), block: 'start' });
+
+    const colors = ['#54848C', '#B2CCC9', '#DB4F43', '#C6B598', '#1D4344'];
+    const books = [0, 1, 2].map(row => Array.from({ length: 7 }, (_, i) => {
+      const h = 40 + ((i * 7 + row * 5) % 18);
+      return `<rect x="${22 + i * 19}" y="${72 + row * 68 - h}" width="15" height="${h}" rx="2" fill="${colors[(i + row * 2) % 5]}"/><path d="M${22 + i * 19} ${79 + row * 68 - h}h15" stroke="#F5F4F0" stroke-width="2.5"/>`;
+    }).join('') + `<path d="M12 ${74 + row * 68}H168" stroke="#1D4344" stroke-width="5"/>`).join('');
+
+    const room = document.createElement('section');
+    room.id = 'room';
+    room.className = 'lib-reveal lib-delay-1';
+    room.innerHTML = `
+      <div class="room-row">
+        <button type="button" class="room-shelf">
+          <svg viewBox="0 -34 180 264">
+            <path d="M40 -8q-18-4-16-20q16 2 16 20q0-24 14-26q8 16-14 26" fill="#4D8589"/>
+            <path d="M28 -8h24l-4 14H32Z" fill="#CCA754" stroke="#1D4344" stroke-width="2"/>
+            <rect x="132" y="-16" width="10" height="22" fill="#F5F4F0" stroke="#1D4344" stroke-width="2"/>
+            <path d="M137 -31q7 9 0 14q-7-5 0-14" fill="#CCA754"/><rect x="10" y="6" width="160" height="218" rx="8" fill="#fff" stroke="#1D4344" stroke-width="3"/>${books}</svg>
+          <span>走近書櫃</span>
+        </button>
+        <div class="room-window">
+          <svg viewBox="0 -8 160 198" aria-hidden="true">
+            <path d="M15 175V75a65 65 0 01130 0v100Z" fill="#1D4344"/>
+            <path d="M112 42a17 17 0 1018 26a14 14 0 01-18-26Z" fill="#CCA754"/>
+            <g fill="#F5F4F0">${[35, 62, 88, 112, 130, 50, 100].map((x, i) =>
+              `<circle class="flake" cx="${x}" cy="${50 + (i % 3) * 30}" r="2.5" style="animation-delay:-${i * .8}s"/>`).join('')}</g>
+            <path d="M80 10v165M15 100h130M15 175V75a65 65 0 01130 0v100M5 178h150" fill="none" stroke="#CCA754" stroke-width="5"/>
+            <g fill="#4D8589" stroke="#1D4344" stroke-width="2">
+              <path d="M6 4h40q-4 70-32 100q14 30 16 70H6Z"/>
+              <path d="M154 4h-40q4 70 32 100q-14 30-16 70h24Z"/>
+            </g>
+            <path d="M3 4h154M9 104h14M137 104h14" stroke="#CCA754" stroke-width="4" stroke-linecap="round"/>
+            <rect x="74" y="160" width="12" height="16" fill="#F5F4F0" stroke="#1D4344" stroke-width="2"/>
+            <path d="M80 145q7 9 0 14q-7-5 0-14" fill="#CCA754"/>
+          </svg>
+        </div>
+        <button type="button" class="room-tree">
+          ${document.querySelector('#xmas-tree-btn svg').outerHTML}
+          <span>交換禮物</span>
+        </button>
+      </div>
+      <p class="text-sm" style="color:#7F846D">往下滑，繼續逛圖書館</p>`;
+    shelf.parentElement.insertBefore(room, shelf);
+    app.append(draw);
+    draw.setAttribute('aria-hidden', 'false');
+    draw.querySelector('h2').textContent = '交換禮物抽籤';
+
+    room.querySelector('.room-shelf').onclick = () => go(shelf);
+    const zoomTo = btn => {
+      const jump = () => {
+        renderFallingGifts();
+        document.getElementById('draw-results-wrapper').classList.add('hidden');
+        go(draw, 'instant');
+        btn.classList.remove('tree-zooming');
+      };
+      if (calm) return jump();
+      btn.classList.add('tree-zooming');
+      setTimeout(jump, 820);
+    };
+    room.querySelector('.room-tree').onclick = e => zoomTo(e.currentTarget);
+    openChristmasDraw = () => zoomTo(document.getElementById('xmas-tree-btn'));
+    closeChristmasDraw = () => go(shelf);
+
+    // 往下滑到交換禮物區時，下雪、禮物落下
+    new IntersectionObserver((entries, watcher) => {
+      if (!entries[0].isIntersecting) return;
+      createOverlaySnowflakes();
+      if (!document.querySelector('.drop-gift-btn')) renderFallingGifts();
+      watcher.disconnect();
+    }, { threshold: 0.15 }).observe(draw);
+  })();
+  </script>
+  <style>
+    .intro { text-align: center; font-family: 'LXGW WenKai TC', serif; color: #1D4344; margin: 0 auto 12px; max-width: 30em; }
+    .intro b { display: block; font-size: clamp(24px, 3.5vw, 34px); }
+    .intro span { font-size: 16px; line-height: 1.8; color: #4D8589; }
+    .flow { opacity: 0; translate: 0 28px; transition: opacity .8s var(--ease-out-expo), translate .8s var(--ease-out-expo); }
+    .flow.seen { opacity: 1; translate: 0 0; }
+    #green-gift-overlay h2, #green-gift-overlay .draw-help { font-family: 'LXGW WenKai TC', serif; }
+    #green-gift-overlay h2 { font-size: clamp(24px, 3.5vw, 34px); }
+    #green-gift-overlay .font-en-bold { color: #CCA754; }
+    .draw-help { color: #F5F4F0; font-size: 16px; line-height: 1.8; }
+    #view-app #green-gift-overlay { padding-top: 110px; }
+    .snow-edge { position: absolute; top: -1px; left: 0; width: 100%; height: 80px; }
+  </style>
+  <script>
+  // 區塊銜接與功能介紹
+  (() => {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const room = document.getElementById('room');
+    const shelf = document.getElementById('tab-display');
+    const draw = document.getElementById('green-gift-overlay');
+    const intro = (title, text) => `<div class="intro"><b>${title}</b><span>${text}</span></div>`;
+
+    room.insertAdjacentHTML('afterbegin', intro('歡迎來到秘密圖書館', '點書櫃翻館藏，點聖誕樹交換禮物。'));
+    shelf.insertAdjacentHTML('afterbegin', intro('館藏書櫃', '每本書都是一份禮物。點書背看目錄卡、猜猜是誰送的；雙擊阿布，書就會被弄亂。'));
+    draw.querySelector('h2').insertAdjacentHTML('afterend', '<p class="draw-help">點任一個禮物盒開始抽籤，每個人都會抽到別人的禮物。</p>');
+    // 奶油色弧形，讓書櫃頁自然接到綠色抽籤頁
+    draw.insertAdjacentHTML('afterbegin', '<svg class="snow-edge" viewBox="0 0 960 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H960V24Q720 80 480 48T0 56Z" fill="#D6E4E2"/></svg>');
+    if (calm) return;
+
+    const watcher = new IntersectionObserver(list => list.forEach(e => {
+      e.target.classList.toggle('seen', e.isIntersecting);
+    }), { threshold: 0.2 });
+    [...document.querySelectorAll('.intro'), draw.querySelector('h2').parentElement].forEach(el => {
+      el.classList.add('flow');
+      watcher.observe(el);
+    });
+
+    // 往下捲時，房間緩緩退遠
+    const row = room.querySelector('.room-row');
+    window.addEventListener('scroll', () => {
+      const p = Math.max(0, Math.min(1, -room.getBoundingClientRect().top / room.offsetHeight));
+      row.style.scale = 1 - p * 0.1;
+      row.style.opacity = 1 - p * 0.6;
+    }, { passive: true });
+  })();
+  </script>
+  <style>
+    .twinkle { position: fixed; z-index: 75; pointer-events: none; line-height: 1; translate: -50% -50%; animation: twinkle .9s ease-out forwards; }
+    @keyframes twinkle { from { opacity: 1; transform: translate(0,0) scale(.4) rotate(0); } 40% { opacity: 1; } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(90deg); } }
+  </style>
+  <script>
+  // 游標經過聖誕樹時撒星光
+  (() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let last = 0;
+    const sprinkle = e => {
+      if (!e.target.closest('.room-tree, #xmas-tree-btn') || Date.now() - last < 70) return;
+      last = Date.now();
+      for (let i = 0; i < 2; i++) {
+        const el = document.createElement('span');
+        el.className = 'twinkle';
+        el.textContent = ['✦', '✧', '•'][Math.floor(Math.random() * 3)];
+        el.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;color:${['#CCA754', '#E3C478', '#4D8589'][Math.floor(Math.random() * 3)]};font-size:${10 + Math.random() * 14}px;--dx:${Math.random() * 90 - 45}px;--dy:${Math.random() * 70 - 25}px`;
+        document.body.append(el);
+        setTimeout(() => el.remove(), 900);
+      }
+    };
+    document.addEventListener('pointermove', sprinkle);
+    document.addEventListener('pointerdown', sprinkle);
+  })();
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    button:focus-visible, label:focus-visible { outline: 3px solid #CCA754; outline-offset: 3px; }
+    button:active { scale: .96; }
+    #toast:not(.hidden) { animation: toast-up .35s var(--ease-out-expo); }
+    @keyframes toast-up { from { opacity: 0; translate: 0 14px; } }
+    #progress { position: fixed; top: 0; left: 0; z-index: 44; width: 100%; height: 4px; background: #CCA754; transform-origin: left; transform: scaleX(0); pointer-events: none; }
+    #to-room { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 44; padding: 8px 16px; font-size: 13px; font-weight: 700; background: #fff; color: #1D4344; opacity: 0; visibility: hidden; translate: 0 12px; transition: opacity .3s, translate .3s, visibility .3s; }
+    #to-room.show { opacity: 1; visibility: visible; translate: 0 0; }
+  </style>
+  <script>
+  // 流暢度與細節：捲動進度、回到房間、柔和關窗、Esc 關閉
+  (() => {
+    const app = document.getElementById('view-app');
+    const room = document.getElementById('room');
+    app.insertAdjacentHTML('beforeend', '<div id="progress" aria-hidden="true"></div><button type="button" id="to-room" class="line-btn">↑ 回到房間</button>');
+    const bar = document.getElementById('progress');
+    const up = document.getElementById('to-room');
+    up.onclick = () => room.scrollIntoView({ block: 'end' });
+    let waiting = false;
+    window.addEventListener('scroll', () => {
+      if (waiting) return;
+      waiting = true;
+      requestAnimationFrame(() => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+        up.classList.toggle('show', scrollY > room.offsetHeight * 0.6);
+        waiting = false;
+      });
+    }, { passive: true });
+
+    const soften = (id, close) => () => {
+      const m = document.getElementById(id);
+      if (m.classList.contains('hidden') || m.dataset.closing) return;
+      m.dataset.closing = 1;
+      m.animate({ opacity: [1, 0] }, { duration: 180, easing: 'ease-in' }).onfinish = () => {
+        delete m.dataset.closing;
+        close();
+      };
+    };
+    closeMetadataModal = soften('metadata-modal', closeMetadataModal);
+    closeImportModal = soften('import-modal', closeImportModal);
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      closeMetadataModal(); closeImportModal(); closeDeleteModal();
+    });
+  })();
+  </script>
+  <style>
+    .room-row { border-bottom: 0; }
+    .floor { width: 100vw; height: 26px; margin-top: -24px; flex: none; border-top: 3px solid #1D4344;
+      background: repeating-linear-gradient(90deg, transparent 0 88px, rgba(29,67,68,.25) 88px 90px), #CCA754; }
+    #tab-display { position: relative; padding-top: 80px; scroll-margin-top: 0; }
+    #tab-display::before { content: ""; position: absolute; top: 0; bottom: -64px; left: 50%; width: 100vw; translate: -50% 0; z-index: -1;
+      background: #D6E4E2; border-top: 6px double #54848C; border-radius: 50% 50% 0 0 / 110px 110px 0 0; }
+  </style>
+  <script>
+    document.querySelector('#room .room-row').insertAdjacentHTML('afterend', '<div class="floor" aria-hidden="true"></div>');
+  </script>
+  <style>
+    #room { padding-bottom: 0; }
+    #room > p { order: -1; }
+    #room > .intro { order: -2; }
+    /* 咖啡色地板往下延伸，墊在淡藍圓弧後面 */
+    .floor { height: 136px; margin-top: -24px; margin-bottom: -110px; border-top-color: #54848C;
+      background: repeating-linear-gradient(90deg, transparent 0 88px, rgba(29,67,68,.2) 88px 90px), #A69274; }
+    #tab-display { z-index: 1; }
+  </style>
+  <style>
+    #room > .intro b { color: #1D4344; }
+    #room > .intro b::before, #room > .intro b::after { content: "✦"; color: #CCA754; font-size: .6em; margin: 0 .5em; vertical-align: middle; }
+    .drift { display: inline-block; }
+    .intro.guide-card { margin: 0 auto 16px 0; max-width: 340px; padding: 14px 18px 12px; text-align: left; rotate: -1.5deg; }
+    .intro.guide-card b { font-size: 22px; color: #8B3A3A; border-bottom: 2px solid #c26464; margin-bottom: 6px; }
+    .guide-card li { font-size: 15px; line-height: 30px; color: #2c241e; }
+    .guide-card li::before { content: "✦ "; color: #CCA754; }
+    .guide-card.flow { translate: -40px 50px; scale: .85; transition: opacity 1.2s, translate 1.2s var(--ease-out-expo), scale 1.2s var(--ease-out-expo); }
+    .guide-card.flow.seen { translate: 0 0; scale: 1; }
+  </style>
+  <script>
+  // 目錄卡使用說明 + 從聖誕樹飄出的介紹字
+  (() => {
+    const card = document.querySelector('#tab-display > .intro');
+    card.classList.add('guide-card', 'retro-card');
+    card.innerHTML = '<b>館藏書櫃</b><ul><li>每本書都是一份禮物</li><li>點書背看目錄卡</li><li>猜猜是誰送的</li><li>點阿布喊 Kitty，雙擊弄亂書櫃</li><li>點聖誕樹交換禮物</li></ul>';
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // 木招牌從上方掉下來，晃兩下停住
+    const sign = document.querySelector('#room > .intro');
+    const room = document.getElementById('room');
+    sign.classList.remove('flow');
+    new IntersectionObserver(([e], watcher) => {
+      if (!e.isIntersecting) return;
+      watcher.disconnect();
+      sign.animate([
+        { translate: '0 -90vh', easing: 'cubic-bezier(.5,0,.9,.5)' },
+        { translate: '0 14px', offset: .6, easing: 'ease-out' },
+        { translate: '0 -10px', offset: .76, easing: 'ease-in' },
+        { translate: '0 5px', offset: .89 },
+        { translate: '0 0' }
+      ], { duration: 1100, delay: 250, fill: 'backwards' });
+    }, { threshold: 0.3 }).observe(room);
+  })();
+  </script>
+  <style>
+    /* 紙質目錄卡：紙紋、紙膠帶、穿孔、摺角 */
+    .intro.guide-card { position: relative; border-width: 1px; border-radius: 3px; padding-bottom: 34px; transform-origin: bottom left; transition: box-shadow .3s;
+      background: radial-gradient(rgba(120,95,60,.13) 1px, transparent 1.5px) 0 0/7px 7px, repeating-linear-gradient(transparent 0 29px, rgba(120,152,178,.25) 29px 30px), #FBF5E6;
+      box-shadow: 1px 2px 0 #e4d9c0, 3px 5px 0 #d8ccb0, 6px 12px 18px rgba(29,67,68,.22); }
+    .guide-card::before { content: ""; position: absolute; top: -12px; left: 50%; width: 92px; height: 24px; translate: -50% 0; rotate: -3deg; background: rgba(204,167,84,.55); }
+    .guide-card::after { content: ""; position: absolute; bottom: 9px; left: 50%; width: 16px; height: 16px; translate: -50% 0; border-radius: 50%; background: #4a3a3a; }
+    .guide-card:hover { box-shadow: 1px 2px 0 #e4d9c0, 3px 5px 0 #d8ccb0, 10px 20px 24px rgba(29,67,68,.28); }
+    /* 燈串與小禮物 */
+    .lights { display: flex; justify-content: space-between; width: 100%; max-width: 820px; border-top: 2px solid #1D4344; order: -3; }
+    .lights button { width: 14px; height: 20px; border: 1.5px solid #1D4344; border-radius: 40% 40% 50% 50%; margin-top: 4px; background: var(--c); transform-origin: top; animation: glow 2.4s ease-in-out infinite alternate; }
+    .lights button:hover { animation: swing .5s ease-in-out 2; }
+    @keyframes glow { to { filter: brightness(1.35); box-shadow: 0 0 10px var(--c); } }
+    @keyframes swing { 30% { rotate: 22deg; } 70% { rotate: -18deg; } }
+    .room-window { cursor: pointer; }
+    .mini-gift { position: absolute; right: 0; bottom: 30px; font-size: 30px; cursor: pointer; }
+    .mini-gift:hover, .drop-gift-btn:hover svg { animation: swing .5s ease-in-out; }
+    .room-row { position: relative; }
+  </style>
+  <script>
+  (() => {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const room = document.getElementById('room');
+    const shelf = document.getElementById('tab-display');
+
+    // 燈串：點一下換色
+    const hues = ['#DB4F43', '#54848C', '#C6B598'];
+    const lights = document.createElement('div');
+    lights.className = 'lights';
+    for (let i = 0; i < 13; i++) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('aria-label', '換燈泡顏色');
+      let n = i % 3;
+      b.style.setProperty('--c', hues[n]);
+      b.style.animationDelay = `-${i * .3}s`;
+      b.onclick = () => b.style.setProperty('--c', hues[++n % 3]);
+      lights.append(b);
+    }
+    room.prepend(lights);
+
+    // 樹下小禮物、窗戶飄雪
+    const gift = document.createElement('span');
+    gift.className = 'mini-gift'; gift.textContent = '🎁';
+    gift.onclick = e => { burstConfetti(e.clientX, e.clientY); showToast('聖誕快樂！今年也辛苦了 ✨'); };
+    room.querySelector('.room-row').append(gift);
+    room.querySelector('.room-window').onclick = e => {
+      for (let i = 0; i < 12; i++) {
+        const f = document.createElement('span');
+        f.className = 'twinkle'; f.textContent = '❄';
+        f.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;color:#4D8589;font-size:${12 + Math.random() * 12}px;--dx:${Math.random() * 160 - 80}px;--dy:${Math.random() * 140 - 50}px`;
+        document.body.append(f);
+        setTimeout(() => f.remove(), 900);
+      }
+    };
+
+    // 目錄卡：跟著捲動從左側頁面外轉進來
+    const card = shelf.querySelector('.guide-card');
+    card.classList.remove('flow');
+    if (calm) return;
+    // 目標值跟著捲動，卡片每一格慢慢追上，避免一頓一頓
+    let now = 0, frame = 0, last = 0;
+    const target = () => Math.max(0, Math.min(1, (innerHeight - shelf.getBoundingClientRect().top) / (innerHeight * .9)));
+    const draw = time => {
+      const dt = Math.min(64, time - last || 16); last = time;
+      const goal = target();
+      now += (goal - now) * (1 - Math.exp(-dt / 140));
+      if (Math.abs(goal - now) < .001) now = goal;
+      const rest = 1 - now * now * (3 - 2 * now);
+      card.style.translate = `${-rest * (card.offsetLeft + card.offsetWidth + 40)}px ${rest * 30}px`;
+      card.style.rotate = `${-1.5 - rest * 40}deg`;
+      frame = now === goal ? 0 : requestAnimationFrame(draw);
+    };
+    const turn = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(draw); } };
+    card.style.transition = 'box-shadow .3s';
+    card.style.willChange = 'translate, rotate';
+    window.addEventListener('scroll', turn, { passive: true });
+    window.addEventListener('resize', turn);
+    turn();
+    new ResizeObserver(turn).observe(shelf);
+  })();
+  </script>
+  <style>
+    .exit { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 16px 56px; background: #EBE8DB; }
+    .exit button { width: 150px; background: none; border: 0; cursor: pointer; }
+    .exit .leaf { transform-origin: 62px 0; transition: transform .6s var(--ease-out-expo); }
+    .exit button:hover .leaf, .exit button:focus-visible .leaf { transform: skewY(4deg) scaleX(.82); }
+    .exit button.open .leaf { transform: skewY(9deg) scaleX(.2); }
+    .exit p { font: 700 18px 'LXGW WenKai TC', serif; color: #1D4344; }
+  </style>
+  <script>
+  // 頁尾的門：回到首頁
+  (() => {
+    const end = document.createElement('section');
+    end.className = 'exit';
+    end.innerHTML = `<button type="button" aria-label="回到大門">${document.querySelector('#door svg').outerHTML}</button>`;
+    document.getElementById('green-gift-overlay').after(end);
+    const btn = end.querySelector('button');
+    btn.onclick = () => {
+      btn.classList.add('open');
+      setTimeout(() => { backToLanding(); btn.classList.remove('open'); }, 500);
+    };
+  })();
+  </script>
+  <style>
+    #mouse-btn { transition-duration: .18s; }
+    /* 房間：掛在燈串下的木招牌 */
+    #room > .intro { position: relative; margin-top: 18px; margin-bottom: 0; padding: 12px 28px 14px; background: #7A5640; border: 3px solid #4A3428; border-radius: 12px; box-shadow: 0 6px 0 rgba(74,52,40,.25); transform-origin: 50% -30px; animation: sway 5s ease-in-out infinite alternate; }
+    #room > .intro::before { content: ""; position: absolute; left: 18%; right: 18%; bottom: calc(100% + 3px); height: 24px; border-inline: 2px solid #4A3428; }
+    #room > .intro b { color: #FFF9F2; }
+    #room > .intro span { color: #F1E4D0; }
+    @keyframes sway { from { rotate: -1deg; } to { rotate: 1deg; } }
+    /* 抽籤區：禮物吊牌 */
+    .gift-tag { position: relative; max-width: 440px; padding: 12px 20px 14px 52px; background: #FBF5E6; border-radius: 6px 16px 16px 6px; box-shadow: 4px 6px 0 rgba(0,0,0,.2); transform-origin: 26px 50%; }
+    .gift-tag::before { content: ""; position: absolute; left: 18px; top: 50%; width: 15px; height: 15px; margin-top: -8px; border-radius: 50%; background: #365960; border: 3px solid #C6B598; }
+    .gift-tag::after { content: ""; position: absolute; right: calc(100% - 25px); top: 50%; width: 60px; border-top: 2px solid #CCA754; rotate: 14deg; transform-origin: right; }
+    .gift-tag:hover { animation: swing-tag .7s ease-in-out; }
+    @keyframes swing-tag { 30% { rotate: 2.5deg; } 70% { rotate: -1.5deg; } }
+    #green-gift-overlay .gift-tag h2 { color: #1D4344; }
+    #green-gift-overlay .gift-tag .font-en-bold { color: #8B3A3A; }
+    #green-gift-overlay .gift-tag .draw-help { color: #2C241E; font-size: 14px; }
+    /* 頁尾：門把掛牌 */
+    .exit p { position: relative; margin-top: 14px; padding: 8px 20px; background: #FBF5E6; border: 2px dashed #8B3A3A; border-radius: 8px; color: #8B3A3A; rotate: -2deg; }
+    .exit button:hover + p { animation: swing-tag .7s ease-in-out; }
+  </style>
+  <script>
+    document.querySelector('#green-gift-overlay h2').parentElement.classList.add('gift-tag');
+  </script>
+  <style>
+    #room, #tab-display, #green-gift-overlay { isolation: isolate; }
+    #room { position: relative; }
+    #room:has(.tree-zooming) { z-index: 60; }
+    .blob { position: absolute; border-radius: 50%; z-index: -1; pointer-events: none; transition: translate .9s var(--ease-out-expo); animation: breathe 7s ease-in-out infinite alternate; }
+    #green-gift-overlay .blob { z-index: 0; }
+    @keyframes breathe { to { scale: 1.12; } }
+    .floor { position: relative; height: 170px; }
+    .ball { position: absolute; left: 0; border-radius: 50%; border: 2px solid #1D4344; cursor: pointer; padding: 0; touch-action: manipulation; }
+    .ball::after { content: ""; position: absolute; left: 22%; top: 18%; width: 24%; height: 24%; border-radius: 50%; background: rgba(255,255,255,.75); }
+    /* 圓潤化 */
+    #bookshelf-case { border-radius: 0 0 34px 34px; }
+    .shelf-crown { border-radius: 30px 30px 2px 2px; height: 24px; }
+    .book-spine { border-radius: 14px 14px 0 0; }
+    .retro-card, #green-gift-overlay .line-box, .line-box { border-radius: 28px; }
+    .intro.guide-card { border-radius: 22px; }
+  </style>
+  <script>
+  // 圓形色塊背景 + 可互相碰撞的聖誕彩球
+  (() => {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // [區塊, 左%, 上%, 直徑, 顏色]（精簡數量，每區 2 顆大圓從邊緣延伸進來，套用新色票）
+    const spots = [
+      ['room', -22, -10, 520, 'rgba(198,181,152,.32)'], ['room', 78, -8, 480, 'rgba(178,204,201,.42)'],
+      ['tab-display', 76, -8, 520, 'rgba(235,232,219,.62)'], ['tab-display', -22, 46, 480, 'rgba(219,79,67,.12)'],
+      ['green-gift-overlay', -22, 10, 580, 'rgba(235,232,219,.09)'], ['green-gift-overlay', 76, -8, 500, 'rgba(219,79,67,.22)']
+    ];
+    const blobs = spots.map(([id, x, y, d, c]) => {
+      const el = document.createElement('i');
+      el.className = 'blob';
+      el.setAttribute('aria-hidden', 'true');
+      el.style.cssText = `left:${x}%;top:${y}%;width:${d}px;height:${d}px;background:${c}`;
+      document.getElementById(id).append(el);
+      return el;
+    });
+
+    const floor = document.querySelector('.floor');
+    floor.removeAttribute('aria-hidden');
+    const GROUND = 54;
+    const hues = ['#DB4F43', '#C6B598', '#54848C', '#B2CCC9', '#EBE8DB', '#DB4F43', '#C6B598'];
+    const balls = hues.map((c, i) => {
+      const r = 12 + (i * 5) % 11;
+      const el = document.createElement('button');
+      el.type = 'button'; el.className = 'ball'; el.setAttribute('aria-label', '彈一下彩球');
+      el.style.cssText = `width:${r * 2}px;height:${r * 2}px;top:${GROUND - r * 2}px;background:${c}`;
+      floor.append(el);
+      return { el, r, x: innerWidth * (.08 + i * .13), y: calm ? 0 : 120 + i * 40, vx: 0, vy: 0, a: 0 };
+    });
+    let frame = 0;
+    const paint = b => { b.el.style.translate = `${b.x - b.r}px ${-b.y}px`; b.el.style.rotate = `${b.a}deg`; };
+    const step = () => {
+      const w = floor.clientWidth;
+      balls.forEach(b => {
+        b.vy -= .6; b.x += b.vx; b.y += b.vy; b.vx *= .985;
+        if (b.y < 0) { b.y = 0; b.vy = Math.abs(b.vy) > 2 ? -b.vy * .68 : 0; }
+        if (b.x < b.r || b.x > w - b.r) { b.x = Math.max(b.r, Math.min(w - b.r, b.x)); b.vx *= -.8; }
+        b.a += b.vx / b.r * 57;
+      });
+      balls.forEach((p, i) => balls.slice(i + 1).forEach(q => {
+        const dx = q.x - p.x, dy = q.y + q.r - p.y - p.r, d = Math.hypot(dx, dy) || 1, gap = p.r + q.r - d;
+        if (gap <= 0) return;
+        const nx = dx / d, ny = dy / d;
+        p.x -= nx * gap / 2; q.x += nx * gap / 2; p.y -= ny * gap / 2; q.y += ny * gap / 2;
+        const v = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
+        if (v < 0) { p.vx += v * nx * .9; p.vy += v * ny * .9; q.vx -= v * nx * .9; q.vy -= v * ny * .9; }
+      }));
+      balls.forEach(paint);
+      // 靜止後停止運算
+      frame = balls.some(b => Math.abs(b.vx) > .08 || Math.abs(b.vy) > .7 || b.y > 1.5) ? requestAnimationFrame(step) : 0;
+    };
+    const wake = () => { if (!frame) frame = requestAnimationFrame(step); };
+    balls.forEach(paint);
+    const kick = (b, vx, vy) => { b.vx = vx; b.vy = vy; wake(); };
+    balls.forEach(b => {
+      b.el.onclick = () => kick(b, Math.random() * 12 - 6, 13);
+      b.el.onpointerenter = e => {
+        if (calm || e.pointerType !== 'mouse') return;
+        const box = b.el.getBoundingClientRect();
+        kick(b, (box.left + b.r - e.clientX) * .5 || 3, 7);
+      };
+    });
+    if (calm) return;
+    // 進到房間時彩球落下
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); wake(); } }).observe(floor);
+    window.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      blobs.forEach((el, i) => {
+        const k = (i % 3 + 1) * 14;
+        el.style.translate = `${(e.clientX / innerWidth - .5) * k}px ${(e.clientY / innerHeight - .5) * k}px`;
+      });
+    });
+  })();
+  </script>
+  <style>
+    .prop { cursor: pointer; background: none; border: 0; padding: 0; }
+    .prop svg { display: block; width: 100%; overflow: visible; stroke: #1D4344; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+    .cat { position: absolute; left: 0; bottom: 30px; width: 96px; z-index: 2; }
+    .cat .awake, .cat.up .asleep { display: none; }
+    .cat.up .awake { display: inline; }
+    .cat.up .tail { animation: wag .4s ease-in-out 5 alternate; transform-origin: 90px 70px; }
+    @keyframes wag { to { rotate: -14deg; } }
+    /* 抽籤頁雪地：火爐在左、雪人在右 */
+    .yard { position: relative; z-index: 3; width: 100%; display: flex; justify-content: space-between; align-items: flex-end; margin-top: -30px; padding: 0 6% 12px; background: linear-gradient(transparent 30px, #EBE8DB 30px); }
+    .yard .prop { width: clamp(96px, 12vw, 140px); }
+    .flame { transform-box: fill-box; transform-origin: bottom; animation: flicker .5s ease-in-out infinite alternate; transition: scale .4s; }
+    .hearth.lit .flame { scale: 1.35; }
+    @keyframes flicker { to { transform: scale(.92, 1.1); } }
+    @media (max-width: 700px) { .cat { bottom: 8px; width: 62px; } }
+  </style>
+  <script>
+  (() => {
+    const room = document.getElementById('room');
+    room.insertAdjacentHTML('beforeend', `
+      <button type="button" class="prop cat" aria-label="叫醒小貓">
+        <svg viewBox="0 0 120 100">
+          <path class="tail" d="M90 82C122 84 120 40 100 46C92 52 106 62 90 68Z" fill="#7F846D"/>
+          <ellipse cx="62" cy="72" rx="40" ry="26" fill="#7F846D"/>
+          <path d="M14 36Q10 4 22 9L38 20H46L62 9Q74 4 70 36Z" fill="#7F846D"/>
+          <ellipse cx="42" cy="46" rx="33" ry="29" fill="#7F846D"/>
+          <ellipse cx="42" cy="58" rx="15" ry="11" fill="#F5F4F0" stroke="none"/>
+          <path class="asleep" d="M24 45q6 6 12 0M48 45q6 6 12 0" fill="none"/>
+          <g class="awake" fill="#1D4344" stroke="none"><circle cx="30" cy="45" r="4.5"/><circle cx="54" cy="45" r="4.5"/></g>
+          <path d="M38 53h8l-4 5Z" fill="#E0AFAF" stroke="none"/>
+          <circle cx="34" cy="94" r="7" fill="#F5F4F0"/><circle cx="56" cy="94" r="7" fill="#F5F4F0"/>
+        </svg>
+      </button>`);
+
+    const yard = document.createElement('div');
+    yard.className = 'yard';
+    yard.innerHTML = `
+      <button type="button" class="prop hearth" aria-label="撥旺爐火">
+        <svg viewBox="0 0 140 150">
+          <path d="M16 146V66Q16 24 70 24t54 42v80Z" fill="#A9604E"/>
+          <rect x="6" y="52" width="128" height="16" rx="8" fill="#CCA754"/>
+          <path d="M38 146v-40a32 30 0 0164 0v40Z" fill="#1D4344"/>
+          <path class="flame" d="M70 92q28 28 14 50H56q-16-20 14-50Z" fill="#CCA754" stroke="none"/>
+          <path class="flame" d="M70 114q14 16 6 28H64q-9-11 6-28Z" fill="#F5F4F0" stroke="none" style="animation-delay:-.25s"/>
+          <rect x="6" y="140" width="128" height="10" rx="5" fill="#7F846D"/>
+        </svg>
+      </button>
+      <button type="button" class="prop snowman" aria-label="和雪人打招呼">
+        <svg viewBox="0 0 150 168">
+          <!-- 澎潤雪人身體 -->
+          <path d="M74 86C106 86 124 106 122 132C120 150 100 158 73 158C44 158 26 149 25 130C24 105 42 86 74 86Z" fill="#FFFDF8"/>
+          <!-- 肚肚上的兩顆粉紅小鈕扣 -->
+          <circle cx="75" cy="126" r="5.2" fill="#E0AFAF" stroke="none"/>
+          <circle cx="74" cy="142" r="4.8" fill="#E0AFAF" stroke="none"/>
+          <!-- 歪歪的紅色聖誕帽與白色絨毛球 -->
+          <path d="M77 40C84 22 98 15 112 19C118 22 117 31 114 38L102 52C95 45 86 41 77 40Z" fill="#C26464"/>
+          <circle cx="117" cy="17" r="10.5" fill="#FFFDF8"/>
+          <!-- 圓滾滾微歪的雪人頭 -->
+          <ellipse cx="73" cy="64" rx="33" ry="29" fill="#FFFDF8"/>
+          <!-- 紅色帽子蓋在頭右上方的帽緣摺邊（讓帽子看起來自然戴著） -->
+          <path d="M76 38C88 38 99 44 104 53C96 47 86 43 75 43Z" fill="#C26464" stroke="none"/>
+          <!-- 粉紅腮紅 -->
+          <ellipse cx="56" cy="66" rx="6.5" ry="5.5" fill="#E0AFAF" stroke="none" opacity=".9"/>
+          <ellipse cx="90" cy="65" rx="6.5" ry="5.5" fill="#E0AFAF" stroke="none" opacity=".9"/>
+          <!-- 黑豆豆眼睛 -->
+          <g fill="#1D4344" stroke="none">
+            <ellipse cx="62" cy="62" rx="3.3" ry="4"/>
+            <ellipse cx="84" cy="61.5" rx="3.3" ry="4"/>
+          </g>
+          <!-- 小巧橘金色紅蘿蔔鼻子 -->
+          <ellipse cx="73" cy="66.5" rx="4.2" ry="3.2" fill="#CCA754" stroke="none"/>
+          <!-- 彎彎的微笑 -->
+          <path d="M64 73.5Q73 81 82 73" fill="none" stroke="#1D4344" stroke-width="2.6" stroke-linecap="round"/>
+          <!-- 紅色針織圍巾（繞頸 + 倒 V 垂墜兩端） -->
+          <path d="M46 86C58 95 88 95 101 86L102 97C89 104 59 104 45 97Z" fill="#C26464"/>
+          <!-- 左側圍巾尾巴與白毛球 -->
+          <path d="M69 96L41 138L50 144L78 100Z" fill="#C26464"/>
+          <circle cx="40" cy="144" r="10.5" fill="#FFFDF8"/>
+          <!-- 右側圍巾尾巴與白毛球 -->
+          <path d="M77 95L103 135L94 140L69 100Z" fill="#C26464"/>
+          <circle cx="101" cy="139" r="10.5" fill="#FFFDF8"/>
+        </svg>
+      </button>`;
+    document.querySelector('.snow-hill-svg').after(yard);
+
+    const cat = room.querySelector('.cat');
+    let nap;
+    const wake = () => { clearTimeout(nap); cat.classList.add('up'); nap = setTimeout(() => cat.classList.remove('up'), 2200); };
+    cat.onpointerenter = wake;
+    cat.onclick = () => { wake(); showToast('喵～'); };
+    const hearth = yard.querySelector('.hearth');
+    hearth.onclick = () => showToast(hearth.classList.toggle('lit') ? '爐火旺起來了，好暖和 🔥' : '爐火小了一點');
+    const snowman = yard.querySelector('.snowman');
+    const hop = () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || snowman.getAnimations().length) return;
+      snowman.animate({ translate: ['0 0', '0 -18px', '0 0', '0 -6px', '0 0'], rotate: ['0deg', '-7deg', '6deg', '-3deg', '0deg'] }, { duration: 800, easing: 'ease-out' });
+    };
+    snowman.onpointerenter = hop;
+    snowman.onclick = () => { hop(); showToast('雪人：聖誕快樂！⛄'); };
+  })();
+  </script>
+  <style>
+    /* 無線框柔和立體風格：移除波動濾鏡與外框描邊，改以柔和陰影與微調色階區分物件 */
+    .prop svg {
+      stroke: none;
+      filter: drop-shadow(0 6px 10px rgba(29, 67, 68, 0.16)) drop-shadow(0 2px 3px rgba(29, 67, 68, 0.1));
+    }
+    .room-shelf svg,
+    .room-window svg,
+    .room-tree svg,
+    #xmas-tree-btn svg {
+      filter: drop-shadow(0 8px 14px rgba(29, 67, 68, 0.16)) drop-shadow(0 2px 4px rgba(29, 67, 68, 0.08));
+    }
+    .drop-gift-btn svg {
+      filter: drop-shadow(0 6px 12px rgba(29, 67, 68, 0.22));
+    }
+    .deco svg {
+      filter: drop-shadow(0 4px 8px rgba(29, 67, 68, 0.14));
+    }
+
+    /* 小房間物件：拿掉多餘黑框，靠色階與陰影凸顯層次 */
+    .room-shelf > svg > rect:first-child { fill: #DCE6E6; stroke: none; }
+    .room-shelf svg path[stroke="#1D4344"],
+    .room-shelf svg rect[stroke="#1D4344"] { stroke: none; }
+    .room-window svg g[fill="#4D8589"] { stroke: none; }
+    .room-window svg rect[stroke="#1D4344"] { stroke: none; }
+    .room-tree svg path[stroke="#1D4344"],
+    #xmas-tree-btn svg path[stroke="#1D4344"] { stroke: none; }
+
+    /* 小貓：保留閉眼表情線條，移除外框 */
+    .cat .asleep { stroke: #1D4344; stroke-width: 2.6; stroke-linecap: round; fill: none; }
+    .cat svg path[fill="#7F846D"],
+    .cat svg ellipse[fill="#7F846D"],
+    .cat svg circle[fill="#F5F4F0"] { stroke: none; }
+
+    /* 抽籤頁雪地上的火爐：移除外框，加深一點磚紅與陰影對比 */
+    .hearth svg path[fill="#A9604E"] { fill: #9D5342; }
+    .hearth svg rect[fill="#CCA754"] { fill: #C8A04A; }
+    .hearth svg {
+      filter: drop-shadow(0 8px 14px rgba(29, 67, 68, 0.22)) drop-shadow(0 2px 4px rgba(29, 67, 68, 0.12));
+    }
+
+    /* 抽籤頁雪地上的雪人：白雪底上以暖灰陰影 + 柔和藍灰暗面區隔輪廓，保留微笑線條 */
+    .snowman svg {
+      filter: drop-shadow(0 8px 12px rgba(29, 67, 68, 0.18)) drop-shadow(0 2px 4px rgba(29, 67, 68, 0.12));
+    }
+    .snowman svg path[fill="#FFFDF8"],
+    .snowman svg ellipse[fill="#FFFDF8"],
+    .snowman svg circle[fill="#FFFDF8"] {
+      fill: #F3EFE8;
+      stroke: none;
+    }
+    .snowman svg path[fill="#C26464"] {
+      fill: #B95858;
+      stroke: none;
+    }
+    .snowman svg path[d^="M64 73.5"] {
+      stroke: #1D4344;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+    }
+
+    /* 禮物盒：拿掉深色線框，靠立體陰影與高彩度色塊區分 */
+    .drop-gift-btn svg rect[stroke],
+    .drop-gift-btn svg path[stroke] {
+      stroke: none;
+    }
+
+    /* 彩球與燈泡：無線框 + 內外柔和立體光影 */
+    .ball {
+      border: 0;
+      border-radius: 50%;
+      box-shadow: inset -4px -5px 10px rgba(29, 67, 68, 0.22), inset 2px 2px 6px rgba(255, 255, 255, 0.35), 0 5px 10px rgba(29, 67, 68, 0.22);
+    }
+    .lights button {
+      border: 0;
+      border-radius: 44% 44% 52% 52%;
+      box-shadow: inset -2px -3px 5px rgba(29, 67, 68, 0.2), 0 4px 8px rgba(29, 67, 68, 0.2);
+    }
+
+    /* 木招牌：無線框 + 四角木釘 + 柔和浮起陰影 + 點點積雪 */
+    #room > .intro {
+      border: 0;
+      border-radius: 18px;
+      padding: 22px 40px 18px;
+      box-shadow: 0 10px 20px rgba(74, 52, 40, 0.24), inset 0 -4px 0 rgba(74, 52, 40, 0.28);
+      background:
+        radial-gradient(circle at 14px 14px, #CCA754 3px, #4A3428 4px 6px, transparent 7px),
+        radial-gradient(circle at calc(100% - 14px) 14px, #CCA754 3px, #4A3428 4px 6px, transparent 7px),
+        radial-gradient(circle at 14px calc(100% - 14px), #CCA754 3px, #4A3428 4px 6px, transparent 7px),
+        radial-gradient(circle at calc(100% - 14px) calc(100% - 14px), #CCA754 3px, #4A3428 4px 6px, transparent 7px),
+        #7A5640;
+    }
+    #room > .intro::after {
+      content: "";
+      position: absolute;
+      top: -7px; left: 10%;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      color: #FFFDF8;
+      background: currentColor;
+      box-shadow: 9px 2px 0 -2px, 22px 1px 0 -3px, 70px 0 0 -1px, 82px 2px 0 -3px, 140px 1px 0 0, 152px 2px 0 -2px, 190px 0 0 -3px;
+    }
+
+    /* 飄浮裝飾小圖示：乾淨無線框 + 柔和浮影 */
+    .deco {
+      position: absolute;
+      width: 56px;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      opacity: .9;
+      animation: bob 4.6s ease-in-out infinite alternate;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .deco:hover {
+      opacity: 1;
+      animation: swing .65s ease-in-out;
+    }
+    .deco svg { display: block; width: 100%; height: auto; }
+    @keyframes bob { to { translate: 0 -8px; } }
+    #green-gift-overlay .deco { z-index: 2; opacity: .94; }
+    @media (max-width: 1000px) {
+      .deco { width: 36px; opacity: .72; }
+      .deco.wide { display: none; }
+    }
+  </style>
+  <script>
+  (() => {
+    // 網站配色（符合秘密圖書館柔和復古調性）
+    const c = {
+      red: '#C26464',
+      rose: '#E0AFAF',
+      gold: '#CCA754',
+      goldSoft: '#E3C982',
+      teal: '#4D8589',
+      sage: '#7F846D',
+      blue: '#99B1CB',
+      blueSoft: '#DCE6F0',
+      cream: '#EBE8DB',
+      white: '#FFFDF8',
+      cocoa: '#9B755E'
+    };
+
+    // 無外框、柔和色塊的聖誕插圖（參考使用者提供的兩張圖樣）
+    const art = {
+      // 1. 放射花瓣星芒（參考圖1的紅色星芒）
+      starburst: (fill = c.red) => `
+        <g fill="${fill}">
+          <ellipse cx="30" cy="14" rx="4.2" ry="12" transform="rotate(0 30 30)"/>
+          <ellipse cx="30" cy="14" rx="4.2" ry="12" transform="rotate(45 30 30)"/>
+          <ellipse cx="30" cy="14" rx="4.2" ry="12" transform="rotate(90 30 30)"/>
+          <ellipse cx="30" cy="14" rx="4.2" ry="12" transform="rotate(135 30 30)"/>
+          <ellipse cx="30" cy="14" rx="4.2" ry="12" transform="rotate(180 30 30)"/>
+          <ellipse cx="30" cy="14" rx="4.2" ry="12" transform="rotate(225 30 30)"/>
+          <ellipse cx="30" cy="14" rx="4.2" ry="12" transform="rotate(270 30 30)"/>
+          <ellipse cx="30" cy="14" rx="4.2" ry="12" transform="rotate(315 30 30)"/>
+          <circle cx="30" cy="30" r="4.5" fill="${c.cream}"/>
+        </g>`,
+      // 2. 輕盈淡藍雪花（參考圖2的粉嫩雪花）
+      snowflake: (fill = c.blue) => `
+        <g fill="none" stroke="${fill}" stroke-width="2.6" stroke-linecap="round">
+          <path d="M30 8v44M8 30h44M14 14l32 32M46 14L14 46"/>
+          <path d="M30 15l-5-4M30 15l5-4M30 45l-5 4M30 45l5 4M15 30l-4-5M15 30l-4 5M45 30l4-5M45 30l4 5"/>
+          <circle cx="30" cy="30" r="3.2" fill="${fill}" stroke="none"/>
+        </g>`,
+      // 3. 扁平蝴蝶結（參考圖1）
+      bow: (fill = c.red) => `
+        <g fill="${fill}">
+          <path d="M30 24C21 11 7 12 9 23C10 31 22 30 30 26Z"/>
+          <path d="M30 24C39 11 53 12 51 23C50 31 38 30 30 26Z"/>
+          <path d="M27 28L17 50l8-3 5 5 2-24Z" opacity=".92"/>
+          <path d="M33 28L43 50l-8-3-5 5-2-24Z" opacity=".92"/>
+          <circle cx="30" cy="25" r="5.5" fill="${c.gold}"/>
+        </g>`,
+      // 4. 柔和聖誕花圈（參考圖1的葉片花圈）
+      wreath: () => `
+        <g>
+          <path d="M30 12a20 20 0 1 1 0 40 20 20 0 0 1 0-40Z" fill="none" stroke="${c.teal}" stroke-width="10" stroke-linecap="round" opacity=".92"/>
+          <path d="M30 12a20 20 0 1 1 0 40 20 20 0 0 1 0-40Z" fill="none" stroke="${c.sage}" stroke-width="4" stroke-dasharray="3 8" stroke-linecap="round"/>
+          <circle cx="15" cy="22" r="3.5" fill="${c.red}"/>
+          <circle cx="46" cy="26" r="3.5" fill="${c.gold}"/>
+          <circle cx="20" cy="48" r="3.5" fill="${c.gold}"/>
+          <circle cx="42" cy="46" r="3.5" fill="${c.red}"/>
+          <path d="M30 13C24 5 16 6 17 13C18 17 25 16 30 14Z" fill="${c.red}"/>
+          <path d="M30 13C36 5 44 6 43 13C42 17 35 16 30 14Z" fill="${c.red}"/>
+          <circle cx="30" cy="13" r="3.2" fill="${c.gold}"/>
+        </g>`,
+      // 5. 無框薑餅人（參考圖1與圖2）
+      gingerbread: () => `
+        <g>
+          <path d="M30 8a8 8 0 1 1 0 16 8 8 0 0 1 0-16Z" fill="${c.cocoa}"/>
+          <path d="M13 27a5 5 0 0 1 6-3h22a5 5 0 0 1 6 3c1 3-1 6-5 6h-5v9l6 11a4.5 4.5 0 0 1-8 4l-5-8-5 8a4.5 4.5 0 0 1-8-4l6-11v-9h-5c-4 0-6-3-5-6Z" fill="${c.cocoa}"/>
+          <circle cx="27" cy="14" r="1.6" fill="${c.cream}"/>
+          <circle cx="33" cy="14" r="1.6" fill="${c.cream}"/>
+          <path d="M26 18.5q4 3 8 0" fill="none" stroke="${c.cream}" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="30" cy="29" r="2.2" fill="${c.red}"/>
+          <circle cx="30" cy="36" r="2.2" fill="${c.gold}"/>
+          <path d="M15 29q2-2 4 0M41 29q2-2 4 0" fill="none" stroke="${c.cream}" stroke-width="1.8" stroke-linecap="round"/>
+        </g>`,
+      // 6. 條紋聖誕襪與毛球（參考圖2）
+      sock: () => `
+        <g>
+          <path d="M22 14h20v24c0 9-7 16-16 18-7 2-12-3-10-9 1-4 5-6 6-10Z" fill="${c.teal}"/>
+          <path d="M22 23h20v4H22ZM22 33h20v4H22Z" fill="${c.red}"/>
+          <rect x="19" y="8" width="26" height="10" rx="5" fill="${c.cream}"/>
+          <circle cx="44" cy="20" r="4" fill="${c.red}"/>
+          <circle cx="42" cy="27" r="3.5" fill="${c.gold}"/>
+        </g>`,
+      // 7. 條紋枴杖糖（參考圖2）
+      cane: () => `
+        <g>
+          <path d="M23 52V20a11 11 0 0 1 22 0v4" fill="none" stroke="${c.cream}" stroke-width="9" stroke-linecap="round"/>
+          <path d="M23 52V20a11 11 0 0 1 22 0v4" fill="none" stroke="${c.red}" stroke-width="9" stroke-dasharray="5 8" stroke-linecap="butt"/>
+        </g>`,
+      // 8. 冬青葉與紅莓（參考圖2）
+      holly: () => `
+        <g>
+          <path d="M30 33Q21 17 6 15Q11 24 6 31Q16 44 30 33Z" fill="${c.teal}"/>
+          <path d="M30 33Q39 17 54 15Q49 24 54 31Q44 44 30 33Z" fill="${c.sage}"/>
+          <circle cx="25" cy="36" r="5" fill="${c.red}"/>
+          <circle cx="35" cy="36" r="5" fill="${c.red}"/>
+          <circle cx="30" cy="29" r="5" fill="${c.rose}"/>
+        </g>`,
+      // 9. 網格感聖誕球（參考圖1的幾何球）
+      bauble: (fill = c.gold) => `
+        <g>
+          <rect x="25" y="7" width="10" height="8" rx="3" fill="${c.teal}"/>
+          <circle cx="30" cy="36" r="20" fill="${fill}"/>
+          <ellipse cx="30" cy="36" rx="10" ry="20" fill="none" stroke="${c.cream}" stroke-width="1.8" opacity=".75"/>
+          <path d="M11 32h38M11 40h38" stroke="${c.cream}" stroke-width="1.8" opacity=".75"/>
+          <circle cx="22" cy="26" r="3.2" fill="${c.white}" opacity=".85"/>
+        </g>`,
+      // 10. 柔軟松針枝（參考圖2）
+      sprig: () => `
+        <g>
+          <path d="M8 38Q30 28 52 20" fill="none" stroke="${c.sage}" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M18 33l-5-10M26 30l-4-11M34 27l-3-11M42 23l-2-10M18 33l7 8M26 30l8 7M34 27l8 6M42 23l8 5" stroke="${c.teal}" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="22" cy="36" r="3" fill="${c.red}"/>
+          <circle cx="38" cy="28" r="2.8" fill="${c.gold}"/>
+        </g>`,
+      // 11. 溫潤五角星（參考圖2）
+      star: (fill = c.gold) => `
+        <path d="M30 7l6.8 14.2 15.6 2-11.5 10.8 2.9 15.4L30 41.8 16.2 49.4l2.9-15.4L7.6 23.2l15.6-2Z" fill="${fill}"/>`
+    };
+
+    // [區塊, 圖案名稱, 左右, 位置%, 上%, 是否僅大螢幕, 尺寸px]
+    const spots = [
+      // 房間區塊（淺底：用深藍綠、暖紅、金、灰藍）
+      ['room', 'wreath', 'left', 3, 24, 0, 62],
+      ['room', 'snowflake', 'left', 13, 12, 1, 36],
+      ['room', 'bow', 'right', 4, 28, 0, 50],
+      ['room', 'holly', 'right', 14, 15, 1, 48],
+      ['room', 'starburst', 'left', 18, 42, 1, 34],
+
+      // 館藏書櫃區塊（淺藍灰底）
+      ['tab-display', 'sock', 'right', 3, 30, 0, 54],
+      ['tab-display', 'gingerbread', 'left', 2, 46, 1, 56],
+      ['tab-display', 'sprig', 'right', 7, 74, 0, 60],
+      ['tab-display', 'snowflake', 'left', 8, 22, 1, 38],
+      ['tab-display', 'star', 'right', 12, 18, 1, 34],
+
+      // 抽籤區塊（深綠底：改用明亮的奶油、金色、淡粉、淺藍）
+      ['green-gift-overlay', 'bauble', 'right', 5, 36, 0, 54],
+      ['green-gift-overlay', 'cane', 'left', 5, 24, 0, 50],
+      ['green-gift-overlay', 'starburst', 'left', 10, 56, 1, 40],
+      ['green-gift-overlay', 'snowflake', 'right', 12, 20, 1, 38],
+      ['green-gift-overlay', 'bow', 'right', 11, 62, 1, 46]
+    ];
+
+    spots.forEach(([id, key, side, x, y, wide, size], i) => {
+      const container = document.getElementById(id);
+      if (!container) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'deco' + (wide ? ' wide' : '');
+      b.setAttribute('aria-label', '聖誕小裝飾');
+      b.style.cssText = `${side}:${x}%;top:${y}%;width:${size}px;animation-delay:-${i * .6}s`;
+
+      let svgInner = '';
+      if (id === 'green-gift-overlay' && key === 'starburst') svgInner = art.starburst(c.goldSoft);
+      else if (id === 'green-gift-overlay' && key === 'snowflake') svgInner = art.snowflake(c.blueSoft);
+      else if (id === 'green-gift-overlay' && key === 'bow') svgInner = art.bow(c.rose);
+      else if (id === 'green-gift-overlay' && key === 'bauble') svgInner = art.bauble(c.gold);
+      else svgInner = typeof art[key] === 'function' ? art[key]() : art[key];
+
+      b.innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true">${svgInner}</svg>`;
+      b.onclick = e => burstConfetti(e.clientX, e.clientY);
+      container.append(b);
+    });
+  })();
+  </script>
+</body>
+</html>
